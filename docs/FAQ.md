@@ -56,18 +56,22 @@ Rotate the bridge token, revoke all paired device tokens with `agent-bridge pair
 
 No. Standalone browser/PWA/Android access works without it. A Gateway adds multi-machine routing and optionally web pass-through, with its own authentication, machine credentials and trust requirements.
 
-### 15. Why will a release Android APK not open an HTTP address?
+### 15. Is there an Android app to install?
+
+Start with the web app or PWA. Android wrapper source is included; no APK is currently published through GitHub Releases. Pair the wrapper, when you build it, with an 8-digit code that lasts 5 minutes (`agent-bridge pair` on the computer).
+
+### 16. Why will a release Android APK not open an HTTP address?
 
 Release builds require HTTPS and trust system certificate authorities. Debug builds have a separate development policy. Do not disable certificate validation to work around an invalid server certificate.
 
-### 16. Where are conversations stored and what should I back up?
+### 17. Where are conversations stored and what should I back up?
 
 In the configured data directory, including SQLite and associated local settings/authentication files. Stop the daemon for a straightforward consistent backup, protect the backup like credentials, and preserve configuration separately. Do not publish diagnostic archives without reviewing them.
 
-### 17. Can I use it offline?
+### 18. Can I use it offline?
 
 The PWA can retain its application shell, but messaging needs the bridge and any configured provider. Most agent providers require connectivity. Offline shell availability is not offline execution.
 
-### 18. Are all third-party redistribution questions settled?
+### 19. Are all third-party redistribution questions settled?
 
-No. Read THIRD_PARTY_NOTICES.md, especially the unresolved notice for the pinned theme kit. The first-party Apache-2.0 license does not erase third-party terms.
+No. First-party code is Apache-2.0. One bundled theme snapshot has an open licensing notice in THIRD_PARTY_NOTICES.md and will be cleared or replaced before a stable release. Brand marks are separate trademarks of Nikita Yu.

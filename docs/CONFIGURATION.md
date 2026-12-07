@@ -115,9 +115,9 @@ The executable must exist in the daemon account's PATH. Arguments are fixed arra
 | `BRIDGE_LOOP_LAG_THRESHOLD_S` | `3`; seconds |
 | `BRIDGE_HQ_ENABLED` | `false`; overrides dashboard toggle |
 | `HERMES_HQ_BASE_URL`, `HERMES_HQ_TOKEN` | Optional local dashboard origin/secret |
-| `BRIDGE_SURFACE_ROSTER` | Optional operator JSON registry; otherwise packaged `identity/surfaces.json` |
+| `BRIDGE_SURFACE_ROSTER` | Optional operator JSON registry of agent CLIs; otherwise the packaged `identity/surfaces.json` |
 | `BRIDGE_REAP_ORPHANS` | `1`; set `0` to disable startup orphan reaping, automatically disabled in pytest |
-| `BRIDGE_HQ_ROOM_NOTIFY_SECRET_FILE` | Optional secret-file path for internal room callback; legacy `YOMBOT_HQ_ROOM_NOTIFY_SECRET_FILE` is also accepted |
+| `BRIDGE_HQ_ROOM_NOTIFY_SECRET_FILE` | Optional path to the room-completion callback secret; legacy `YOMBOT_HQ_ROOM_NOTIFY_SECRET_FILE` is also accepted |
 | `AGENT_BRIDGE_BUILD_SHA`, `AGENT_BRIDGE_BUILD_DIR` | Optional build identity metadata; avoid publishing private filesystem paths |
 
 Boolean toggles accept `1`, `true`, `yes`, `on` (case-insensitive). Warm limits and port parse numbers. The per-conversation rate limit defaults to 10 turns/60 seconds in `BridgeConfig`; it has no YAML/environment override in this preview. Standard native variables such as `PATH`, `GROK_HOME`, `HERMES_HOME`, `GOOSE_MODEL`, `GOOSE_PROVIDER` and provider credentials remain the upstream CLI's responsibility. The bridge sets child/process markers and permission-related Goose/Hermes variables at launch.
@@ -126,8 +126,8 @@ The optional room-finished callback requires a loopback socket peer and an owner
 
 ## Authentication, CORS and optional uplink
 
-Use the sign-in form, bearer API authentication or host-generated pairing codes. `agent-bridge pair --revoke` revokes all paired devices. Cookie revocation is separate; follow [SECURITY](../SECURITY.md). The bridge intentionally serves a public UI shell and `/health`; private data endpoints still require authentication.
+Use the sign-in form, bearer API authentication, or a host-generated 8-digit pairing code with a 5-minute lifetime (`agent-bridge pair`). `agent-bridge pair --revoke` revokes all paired devices. Cookie revocation is separate; follow [SECURITY](../SECURITY.md). The bridge intentionally serves a public UI shell and `/health`; private data endpoints still require authentication.
 
 For a separate fleet frontend, set `BRIDGE_CORS_ORIGINS=https://frontend.example.com` to your actual origin; do not add an origin merely because a link points to it. CORS does not open a firewall or grant authorization.
 
-For a trusted Gateway deployment, provision its machine identity/key first, then set `BRIDGE_GATEWAY_URL` to its documented `wss://` machine endpoint and `BRIDGE_MACHINE_KEY` to the issued key. Do not guess the endpoint path. `BRIDGE_UPLINK_WEB=off` permits the machine protocol without general web forwarding; `full` grants additional access to the web app. Set notification machine ID to the Gateway's exact ID. Standalone use needs none of these variables. See `https://yetonemore.com/yom-gateway/` for that component's architecture and setup notes (its public repository is currently held pending security hardening).
+For a trusted Gateway deployment, provision its machine identity/key first, then set `BRIDGE_GATEWAY_URL` to its documented `wss://` machine endpoint and `BRIDGE_MACHINE_KEY` to the issued key. Do not guess the endpoint path. `BRIDGE_UPLINK_WEB=off` permits the machine protocol without general web forwarding; `full` grants additional access to the web app. Set notification machine ID to the Gateway's exact ID. Standalone use needs none of these variables. See `https://yetonemore.com/yom-gateway/` for that component's architecture and setup notes (source held for security review).

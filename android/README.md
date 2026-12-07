@@ -1,6 +1,6 @@
 # Android client
 
-Developer Preview Java WebView wrapper for an operator-owned Yom Remote bridge. The agents run on the bridge computer, not on Android. Read [SECURITY](../SECURITY.md) before connecting.
+Developer Preview Java WebView wrapper for an operator-owned Yom Remote bridge. Start with the web app or PWA. Android wrapper source is included; no APK is currently published through GitHub Releases. The agents run on the bridge computer, not on Android. Read [SECURITY](../SECURITY.md) before connecting.
 
 ## Build
 
@@ -24,7 +24,7 @@ The debug APK is produced under `app/build/outputs/apk/debug/`. Install it on a 
 
 Use the endpoint editor to replace the bundled Workstation/Server/Laptop examples with your own bridge address. Loopback addresses point to the Android device itself; they cannot reach your computer unless you deliberately configure a development port forward. Reserved example domains are not services. The optional `YOMG` row points to `https://gateway.example.com`, also a placeholder.
 
-For a normal installation use a valid HTTPS origin, then sign in with the bridge token or a short-lived host-generated pairing code (`agent-bridge pair`). Endpoint profiles retain separate WebView cookies. Changing a URL or reinstalling the app may require signing in again. Never embed a real token in Java/XML or a committed debug asset.
+For a normal installation use a valid HTTPS origin, then sign in with the bridge token or an 8-digit pairing code with a 5-minute lifetime (`agent-bridge pair`). Endpoint profiles retain separate WebView cookies. Changing a URL or reinstalling the app may require signing in again. Never embed a real token in Java/XML or a committed debug asset.
 
 ## Network and Gateway policy
 

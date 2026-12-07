@@ -29,7 +29,7 @@ The runtime package normalizes native events into run IDs, sequence/state update
 
 ## CLI execution
 
-Profiles describe a surface, working directory, optional model and explicit permission policy. Warm sessions avoid repeated startup and retain native context: Grok/Goose/Hermes use ACP, Claude/Qoder use stream-json, and Codex uses its Python SDK/app-server boundary. Headless adapters run single-turn commands and resume native session IDs where supported. Antigravity is headless-only. Generic commands substitute a prompt argument without shell interpolation and do not provide native continuity.
+Profiles describe an agent CLI, working directory, optional model and explicit permission policy. Warm sessions avoid repeated startup and retain native context: Grok/Goose/Hermes use ACP, Claude/Qoder use stream-json, and Codex uses its Python SDK/app-server boundary. Headless adapters run single-turn commands and resume native session IDs where supported. Antigravity is headless-only. Generic commands substitute a prompt argument without shell interpolation and do not provide native continuity.
 
 A warm connection can fail over to headless behavior where the adapter supports it; feature and resume parity depend on the installed CLI. Each configured model should have a separate profile/chat when comparing models. Model identity distinguishes configured values from runtime-reported values; a label is not proof of the underlying model.
 

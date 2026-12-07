@@ -9,7 +9,7 @@ This is a Developer Preview. Begin on localhost with mock agents. Read [SECURITY
 - Each desired agent CLI installed and authenticated as the same OS user that runs the bridge. Model/provider subscriptions are separate.
 - Node.js for JavaScript checks in the development suite. Android builds additionally need JDK 17 and Android SDK platform 36.
 
-Obtain the source from `https://github.com/yetonemore/yom-remote` and open a terminal in its root. The distribution/command still uses the name `agent-bridge`.
+Obtain the source from `https://github.com/yetonemore/yom-remote` and open a terminal in its root. The command is named `agent-bridge` because that is the local process on your computer; Yom Remote is the product you open on the phone.
 
 ## 2. Create a virtual environment
 
@@ -100,7 +100,7 @@ Open the HTTPS address in the phone browser, sign in and choose the browser's in
 
 ## 7. Android
 
-Follow [android/README.md](../android/README.md). Build a debug APK with JDK 17, Android SDK platform 36 and the included Gradle wrapper. Add/edit an endpoint to your own bridge HTTPS URL; bundled endpoints are placeholders. Use the sign-in form or generate a short-lived code with `agent-bridge pair` on the host. Debug builds permit cleartext only for development; release builds trust system CAs and require HTTPS. Signing and distribution are the operator's responsibility; no private keystore is supplied.
+Start with the web app or PWA. Android wrapper source is included; no APK is currently published through GitHub Releases. Follow [android/README.md](../android/README.md) when you want to build a debug APK yourself with JDK 17, Android SDK platform 36, and the included Gradle wrapper. Add or edit an endpoint to your own bridge HTTPS URL; bundled endpoints are placeholders. Use the sign-in form or generate an 8-digit code with a 5-minute lifetime (`agent-bridge pair` on the host). Debug builds permit cleartext only for development; release builds trust system CAs and require HTTPS. Signing and distribution are the operator's responsibility; no private keystore is supplied.
 
 ## 8. Operate and upgrade
 

@@ -54,7 +54,7 @@ Never point these at the live bridge. Start a sandbox server with its own
 config and an **empty** data dir (port must not be 8765):
 
 ```powershell
-$env:BRIDGE_PROVIDER_MODE = "mock"          # canned surfaces, no real agents
+$env:BRIDGE_PROVIDER_MODE = "mock"          # canned agent CLIs, no real agents
 $env:BRIDGE_AUTH_TOKEN    = "gui-rec-token" # sandbox-only web token
 $env:BRIDGE_HOST          = "127.0.0.1"
 $env:BRIDGE_PORT          = "8791"           # any non-8765 port
@@ -65,7 +65,7 @@ $env:BRIDGE_CONFIG_FILE   = "<worktree>\config.yaml"   # sandbox config, gitigno
 ```
 
 Verify with `GET http://127.0.0.1:8791/health` (expect 200) before driving a
-browser. The sandbox `config.yaml` declares mock surfaces (at least one with a
+browser. The sandbox `config.yaml` declares mock agent CLIs (at least one with a
 `cwd` so the folder picker populates); it is gitignored and never committed.
 
 ## Run

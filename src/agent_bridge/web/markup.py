@@ -496,7 +496,7 @@ WORKING_LINES = [
     "Sublimed, back soon…",
     "Displacing…",
     "Effector warming…",
-    "Reduced nonsense…",
+    "Cutting the noise…",
     "Yet another moment…",
 ]
 
