@@ -1,0 +1,1088 @@
+/* Classic working bubble. The rules below the working-indicator marker are
+   the same text as style.css. /app/ links this file so the phone screen
+   paints that bubble. tests/test_app_working_bubble.py fails if a block
+   here drifts from style.css.
+   Classic defines --ctrl-w/--ctrl-h on :root in style.css, which /app/
+   does not load. Same 24px values, or the Stop slot would size to the font. */
+:root {
+  --ctrl-w: 24px;
+  --ctrl-h: 24px;
+}
+
+/* ---- Working indicator (poll placeholder, BL-025) ---- */
+.turn-poll {
+  align-self: flex-start;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  /* GUI-recovery: collapsed run card — tighter gaps/padding so the empty
+     pre-first-token state is a slim strip, not a tall box. Stop stays put. */
+  gap: 6px 10px;
+  /* BL-115b: stable width so rotating quips / elapsed digits don't slide Stop. */
+  width: 92%;
+  max-width: 92%;
+  padding: 6px 12px;
+  border: 1px dashed var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  /* Classic body is line-height 1.5. /app/ body is 1.45, so the shared
+     bubble sets it here and both pages paint the same line box. */
+  line-height: 1.5;
+}
+.turn-instrument {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+.turn-poll-text {
+  color: var(--text-dim);
+  font-size: 0.85rem;
+  flex: 1;
+  min-width: 0;
+}
+/* One row, always: when Stop arms into the wider "Stop turn?" pill, a
+   wrapping line jumped the strip ~30px taller at large font sizes. The
+   "evidence Ns ago" part shrinks with an ellipsis instead; state, elapsed
+   and trn never shrink. */
+.turn-state-line {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 6px 10px;
+  align-items: baseline;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.turn-state-line > * { flex: none; }
+.turn-state-line > .turn-quiet {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.turn-state { color: var(--text); font-weight: 600; }
+.turn-quiet { opacity: 0.75; font-size: 0.8rem; }
+.turn-tool-line, .turn-wait-line, .turn-reconnect-line, .turn-id-line, .turn-progress-line {
+  font-size: 0.78rem;
+  margin-top: 2px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.turn-wait-line, .turn-reconnect-line { color: var(--red); font-weight: 600; }
+.turn-progress-line { opacity: 0.92; }
+.turn-details {
+  flex: 1 1 100%;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+  font-size: 0.75rem;
+  color: var(--text-dim);
+}
+.bubble-events {
+  margin-top: 4px;
+}
+.turn-details > summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  /* GUI-recovery: keep the 44px tap-target minimum pinned by the Track B web
+     contract (test_p0_web_contract_trackb) — compaction comes from relocating
+     the tool/progress/id lines and tightening .turn-poll, NOT from shrinking
+     this tap target. Do not reduce below 44px. */
+  min-height: 44px;
+  padding: 0 2px;
+}
+.turn-details > summary::-webkit-details-marker,
+.turn-details > summary::marker {
+  display: none;
+  content: "";
+}
+.turn-details-chevron {
+  display: inline-block;
+  width: 0.5em;
+  height: 0.5em;
+  margin-left: auto;
+  flex: none;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(45deg);
+  transition: transform 0.15s ease;
+}
+.turn-details[open] > summary .turn-details-chevron {
+  transform: rotate(-135deg);
+}
+.turn-details-body {
+  max-height: 50vh;
+  overflow-x: auto;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  margin-top: 2px;
+  padding: 0 2px 8px;
+  box-sizing: border-box;
+}
+.events-jump {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  min-height: 44px;
+  margin: 6px auto 0;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  border-radius: var(--radius-pill);
+  font-size: 1.1rem;
+  cursor: pointer;
+}
+.events-jump[hidden] { display: none !important; }
+.turn-events {
+  margin: 6px 0 0;
+  padding: 0 0 0 1.15rem;
+  max-width: 100%;
+  list-style: decimal outside;
+}
+.turn-events > li {
+  padding: 2px 0 2px 4px;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+.turn-ev-kind {
+  font-family: var(--font-mono);
+  opacity: 0.8;
+  overflow-wrap: anywhere;
+}
+.turn-ev-empty { overflow-wrap: anywhere; }
+.turn-tail {
+  margin: 6px 0 0;
+  max-width: 100%;
+  box-sizing: border-box;
+  overflow: visible;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  font-size: 0.72rem;
+  background: var(--bg, transparent);
+  padding: 6px;
+  border-radius: var(--radius-sm);
+}
+.turn-tail-meta { opacity: 0.7; font-size: 0.7rem; overflow-wrap: anywhere; }
+/* ---- BL-126 / BL-131: themed turn-activity indicator ----
+   Lives inside #turn-poll, which htmx replaces (outerHTML) every 2s.
+   Animations are 1.0s or 2.0s so a remount lands on the same phase.
+   Paint with currentColor only — no accent, no image, no SVG file.
+   Sized in em so A-/A+ font control scales it; 1:1 box so line-height
+   is unchanged.
+   BL-131: markup.sparkle_variant() cycles eight sp-* classes per poll.
+   All .turn-anim.sp-* blocks MUST stay ABOVE the three CRT theme blocks
+   (phosphor / amber / xt) — equal specificity; source order lets CRT win. */
+.turn-anim {
+  display: inline-block;
+  width: 0.9em;
+  height: 0.9em;
+  flex: none;
+  position: relative;
+  vertical-align: -0.1em;
+  /* Match the working-line / reconnect text, not the accent. */
+  color: var(--text-dim);
+  overflow: hidden;
+}
+/* Default (no sp-* class, or fallback): 4-point sparkle.
+   Cross (::before) + diagonal (::after) scale/fade on a 1s loop. */
+.turn-anim::before,
+.turn-anim::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(currentColor, currentColor) center / 18% 100% no-repeat,
+    linear-gradient(currentColor, currentColor) center / 100% 18% no-repeat;
+  animation: turn-sparkle 1s ease-in-out infinite;
+}
+.turn-anim::after {
+  inset: 12%;
+  opacity: 0.75;
+  animation-name: turn-sparkle-diag;
+}
+@keyframes turn-sparkle {
+  0%, 100% { opacity: 0.35; transform: scale(0.72); }
+  50%       { opacity: 1;    transform: scale(1); }
+}
+@keyframes turn-sparkle-diag {
+  0%, 100% { opacity: 0.2;  transform: rotate(45deg) scale(0.55); }
+  50%       { opacity: 0.9;  transform: rotate(45deg) scale(0.95); }
+}
+/* Shared 1s linear spin used by conic / arc / comet. */
+@keyframes turn-sp-spin {
+  to { transform: rotate(360deg); }
+}
+
+/* ---- BL-131 sp-* variants (before CRT themes — ordering is load-bearing) ---- */
+
+/* sp-ripple · GRK lab ind-ripple · Concentric ripple · 2s */
+.turn-anim.sp-ripple {
+  border-radius: 50%;
+  overflow: visible;
+  background: radial-gradient(circle, currentColor 0 18%, transparent 19%);
+}
+.turn-anim.sp-ripple::before,
+.turn-anim.sp-ripple::after {
+  background: none;
+  border-radius: 50%;
+  border: 0.09em solid currentColor;
+  opacity: 0;
+  animation: turn-sp-ripple 2s ease-out infinite;
+}
+.turn-anim.sp-ripple::after {
+  inset: 0;
+  opacity: 0;
+  animation-name: turn-sp-ripple;
+  animation-delay: 1s;
+}
+@keyframes turn-sp-ripple {
+  0%   { transform: scale(0.25); opacity: 0.85; }
+  70%  { opacity: 0.2; }
+  100% { transform: scale(1);    opacity: 0; }
+}
+
+/* sp-conic · GRK lab ind-conic · Conic sweep · 1s */
+.turn-anim.sp-conic {
+  border-radius: 50%;
+  background: conic-gradient(
+    from 0deg,
+    currentColor 0deg,
+    color-mix(in srgb, currentColor 55%, transparent) 90deg,
+    transparent 200deg,
+    transparent 360deg
+  );
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 0.14em), #000 calc(100% - 0.13em));
+          mask: radial-gradient(farthest-side, transparent calc(100% - 0.14em), #000 calc(100% - 0.13em));
+  animation: turn-sp-spin 1s linear infinite;
+}
+.turn-anim.sp-conic::before,
+.turn-anim.sp-conic::after {
+  content: none;
+  animation: none;
+  background: none;
+}
+
+/* sp-orbit · GRK lab ind-orbit · Orbit moon · 1s */
+.turn-anim.sp-orbit {
+  border-radius: 50%;
+  overflow: visible;
+  box-shadow: inset 0 0 0 0.08em color-mix(in srgb, currentColor 28%, transparent);
+}
+.turn-anim.sp-orbit::before {
+  inset: auto;
+  width: 0.22em;
+  height: 0.22em;
+  border-radius: 50%;
+  background: currentColor;
+  top: 50%;
+  left: 50%;
+  margin: -0.11em 0 0 -0.11em;
+  transform-origin: center center;
+  animation: turn-sp-orbit 1s linear infinite;
+}
+.turn-anim.sp-orbit::after {
+  content: none;
+  animation: none;
+  background: none;
+}
+@keyframes turn-sp-orbit {
+  from { transform: rotate(0deg)   translateY(-0.32em); }
+  to   { transform: rotate(360deg) translateY(-0.32em); }
+}
+
+/* sp-comet · GRK lab ind-comet · Comet tail · 1s */
+.turn-anim.sp-comet {
+  border-radius: 50%;
+  overflow: visible;
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg 200deg,
+    color-mix(in srgb, currentColor 15%, transparent) 260deg,
+    color-mix(in srgb, currentColor 55%, transparent) 320deg,
+    currentColor 355deg,
+    currentColor 360deg
+  );
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 0.16em), #000 calc(100% - 0.15em));
+          mask: radial-gradient(farthest-side, transparent calc(100% - 0.16em), #000 calc(100% - 0.15em));
+  animation: turn-sp-spin 1s linear infinite;
+}
+.turn-anim.sp-comet::before {
+  content: none;
+  animation: none;
+  background: none;
+}
+.turn-anim.sp-comet::after {
+  inset: auto;
+  width: 0.18em;
+  height: 0.18em;
+  border-radius: 50%;
+  background: currentColor;
+  top: 0;
+  left: 50%;
+  margin-left: -0.09em;
+  opacity: 1;
+  animation: none;
+}
+
+/* sp-arc · GRK lab ind-arc · Arc spin · 1s */
+.turn-anim.sp-arc {
+  border-radius: 50%;
+  box-sizing: border-box;
+  border: 0.11em solid color-mix(in srgb, currentColor 22%, transparent);
+  border-top-color: currentColor;
+  animation: turn-sp-spin 1s linear infinite;
+}
+.turn-anim.sp-arc::before,
+.turn-anim.sp-arc::after {
+  content: none;
+  animation: none;
+  background: none;
+}
+
+/* sp-starburst · AG lab AG-04 Astro Starburst Spin · 2s star + 1s core */
+.turn-anim.sp-starburst {
+  overflow: visible;
+}
+.turn-anim.sp-starburst::before {
+  background: currentColor;
+  clip-path: polygon(50% 0%, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0% 50%, 38% 38%);
+  animation: turn-sp-starburst 2s ease-in-out infinite;
+}
+.turn-anim.sp-starburst::after {
+  inset: 38%;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.7;
+  animation: turn-sp-starburst-core 1s ease-in-out infinite alternate;
+}
+@keyframes turn-sp-starburst {
+  0%, 100% { transform: rotate(0deg) scale(0.72); opacity: 0.4; }
+  50%      { transform: rotate(180deg) scale(1);   opacity: 1; }
+}
+@keyframes turn-sp-starburst-core {
+  0%   { transform: scale(0.6); opacity: 0.4; }
+  100% { transform: scale(1.2); opacity: 0.9; }
+}
+
+/* sp-gyro · AG lab AG-03 Gyroscopic Nested Arcs · 2s counter-rotate */
+.turn-anim.sp-gyro {
+  overflow: visible;
+}
+.turn-anim.sp-gyro::before,
+.turn-anim.sp-gyro::after {
+  background: none;
+  border-radius: 50%;
+  border: 0.11em solid transparent;
+}
+.turn-anim.sp-gyro::before {
+  border-top-color: currentColor;
+  border-right-color: currentColor;
+  animation: turn-sp-gyro-outer 2s linear infinite;
+}
+.turn-anim.sp-gyro::after {
+  inset: 22%;
+  border-bottom-color: currentColor;
+  border-left-color: currentColor;
+  animation: turn-sp-gyro-inner 2s linear infinite;
+}
+@keyframes turn-sp-gyro-outer {
+  to { transform: rotate(360deg); }
+}
+@keyframes turn-sp-gyro-inner {
+  to { transform: rotate(-360deg); }
+}
+
+/* sp-lattice · AG lab AG-07 Morphing Diamond Lattice · 2s
+   ::after keyframes are offset +45° so the dual diamonds stay
+   rotated relative to each other (lab static transform intent). */
+.turn-anim.sp-lattice {
+  overflow: visible;
+}
+.turn-anim.sp-lattice::before,
+.turn-anim.sp-lattice::after {
+  background: none;
+  inset: 12%;
+  border: 0.1em solid currentColor;
+  animation: turn-sp-lattice 2s linear infinite;
+}
+.turn-anim.sp-lattice::after {
+  animation-name: turn-sp-lattice-offset;
+}
+@keyframes turn-sp-lattice {
+  0%   { transform: rotate(0deg)   scale(0.72); opacity: 0.4; }
+  50%  { transform: rotate(90deg)  scale(0.96); opacity: 1; }
+  100% { transform: rotate(180deg) scale(0.72); opacity: 0.4; }
+}
+@keyframes turn-sp-lattice-offset {
+  0%   { transform: rotate(45deg)  scale(0.72); opacity: 0.4; }
+  50%  { transform: rotate(135deg) scale(0.96); opacity: 1; }
+  100% { transform: rotate(225deg) scale(0.72); opacity: 0.4; }
+}
+
+/* sp-baseline · GRK lab ind-baseline · Baseline 4-point sparkle · 1s */
+.turn-anim.sp-baseline::before,
+.turn-anim.sp-baseline::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(currentColor, currentColor) center / 18% 100% no-repeat,
+    linear-gradient(currentColor, currentColor) center / 100% 18% no-repeat;
+  animation: turn-sparkle 1s ease-in-out infinite;
+}
+.turn-anim.sp-baseline::after {
+  inset: 12%;
+  opacity: 0.75;
+  animation-name: turn-sparkle-diag;
+}
+
+/* sp-dual · GRK lab ind-dual · Dual counter-ring · 1s */
+.turn-anim.sp-dual {
+  border-radius: 50%;
+  overflow: visible;
+}
+.turn-anim.sp-dual::before,
+.turn-anim.sp-dual::after {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
+  border: 0.09em solid transparent;
+  background: none;
+}
+.turn-anim.sp-dual::before {
+  inset: 0;
+  border-top-color: currentColor;
+  border-right-color: color-mix(in srgb, currentColor 40%, transparent);
+  animation: turn-sp-spin 1s linear infinite;
+}
+.turn-anim.sp-dual::after {
+  inset: 22%;
+  border-bottom-color: currentColor;
+  border-left-color: color-mix(in srgb, currentColor 35%, transparent);
+  animation: turn-sp-spin-rev 1s linear infinite;
+}
+@keyframes turn-sp-spin-rev {
+  to { transform: rotate(-360deg); }
+}
+
+/* sp-expand · GRK lab ind-exp-arc · Expanding arc sweep · 2s */
+.turn-anim.sp-expand {
+  border-radius: 50%;
+  overflow: visible;
+}
+.turn-anim.sp-expand::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 0.1em solid transparent;
+  border-top-color: currentColor;
+  border-right-color: color-mix(in srgb, currentColor 45%, transparent);
+  background: none;
+  animation: turn-sp-expand 2s ease-in-out infinite;
+}
+.turn-anim.sp-expand::after {
+  content: none;
+  animation: none;
+  background: none;
+}
+@keyframes turn-sp-expand {
+  0%   { transform: rotate(0deg)   scale(0.72); opacity: 0.55; }
+  40%  { transform: rotate(140deg) scale(1);    opacity: 1; }
+  100% { transform: rotate(360deg) scale(0.72); opacity: 0.55; }
+}
+
+/* sp-phase · GRK lab ind-phase · Staggered phase pulse discs · 1s */
+.turn-anim.sp-phase {
+  border-radius: 50%;
+  overflow: visible;
+  box-shadow: inset 0 0 0 0.07em color-mix(in srgb, currentColor 35%, transparent);
+  animation: turn-sp-phase-ring 1s ease-in-out infinite;
+}
+.turn-anim.sp-phase::before,
+.turn-anim.sp-phase::after {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
+  background: currentColor;
+  top: 50%;
+  left: 50%;
+  inset: auto;
+  border: none;
+  animation: turn-sp-phase-scale 1s ease-in-out infinite;
+}
+.turn-anim.sp-phase::before {
+  width: 0.55em;
+  height: 0.55em;
+  margin: -0.275em 0 0 -0.275em;
+  opacity: 0.28;
+  animation-delay: -0.33s;
+}
+.turn-anim.sp-phase::after {
+  width: 0.34em;
+  height: 0.34em;
+  margin: -0.17em 0 0 -0.17em;
+  opacity: 0.55;
+  animation-delay: -0.66s;
+}
+@keyframes turn-sp-phase-scale {
+  0%, 100% { transform: scale(0.55); opacity: 0.35; }
+  50%       { transform: scale(1);    opacity: 0.9; }
+}
+@keyframes turn-sp-phase-ring {
+  0%, 100% { opacity: 0.55; }
+  50%       { opacity: 1; }
+}
+
+/* sp-ticks · GRK lab ind-ticks · Stepped tick bar spinner · 1s */
+.turn-anim.sp-ticks {
+  border-radius: 50%;
+  overflow: hidden;
+  -webkit-mask: conic-gradient(from 22.5deg, #0003, #000);
+          mask: conic-gradient(from 22.5deg, #0003, #000);
+  background:
+    linear-gradient(currentColor, currentColor) 50% / 32% 10% space no-repeat,
+    linear-gradient(currentColor, currentColor) 50% / 10% 32% no-repeat space;
+  animation: turn-sp-spin 1s steps(8) infinite;
+}
+.turn-anim.sp-ticks::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: none;
+  border-radius: 0;
+  background:
+    linear-gradient(currentColor, currentColor) 50% / 32% 10% space no-repeat,
+    linear-gradient(currentColor, currentColor) 50% / 10% 32% no-repeat space;
+  transform: rotate(45deg);
+  animation: none;
+  opacity: 1;
+}
+.turn-anim.sp-ticks::after {
+  content: none;
+  animation: none;
+  background: none;
+}
+
+/* sp-target · AG lab AG-05 Concentric Target Pulse · 1s */
+.turn-anim.sp-target {
+  overflow: visible;
+}
+.turn-anim.sp-target::before {
+  content: "";
+  position: absolute;
+  inset: 32%;
+  border-radius: 50%;
+  border: none;
+  background: currentColor;
+  animation: turn-sp-target-core 1s ease-in-out infinite;
+}
+.turn-anim.sp-target::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 0.11em solid currentColor;
+  background: none;
+  animation: turn-sp-target-ring 1s ease-in-out infinite;
+}
+@keyframes turn-sp-target-core {
+  0%, 100% { transform: scale(1.1); opacity: 0.95; }
+  50%      { transform: scale(0.65); opacity: 0.4; }
+}
+@keyframes turn-sp-target-ring {
+  0%, 100% { transform: scale(0.6); opacity: 0.3; }
+  50%      { transform: scale(0.98); opacity: 0.95; }
+}
+
+/* sp-twin · AG lab AG-06 Orbital Twin Satellites · 2s */
+.turn-anim.sp-twin {
+  border-radius: 50%;
+  overflow: visible;
+  animation: turn-sp-twin-orbit 2s linear infinite;
+}
+.turn-anim.sp-twin::before,
+.turn-anim.sp-twin::after {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
+  border: none;
+  background: currentColor;
+  left: 38%;
+  width: 24%;
+  height: 24%;
+  inset: auto;
+  opacity: 1;
+}
+.turn-anim.sp-twin::before {
+  top: 4%;
+  left: 38%;
+  animation: none;
+}
+.turn-anim.sp-twin::after {
+  bottom: 4%;
+  top: auto;
+  left: 38%;
+  animation: none;
+}
+@keyframes turn-sp-twin-orbit {
+  0%   { transform: rotate(0deg); opacity: 0.85; }
+  50%  { opacity: 0.45; }
+  100% { transform: rotate(360deg); opacity: 0.85; }
+}
+
+/* sp-wave · AG lab AG-08 Concentric Arc Wave · 1s */
+.turn-anim.sp-wave {
+  overflow: visible;
+}
+.turn-anim.sp-wave::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: none;
+  background: radial-gradient(circle, currentColor 20%, transparent 22%, transparent 45%, currentColor 47%, currentColor 65%, transparent 67%, transparent 85%, currentColor 87%);
+  animation: turn-sp-wave 1s ease-in-out infinite;
+}
+.turn-anim.sp-wave::after {
+  content: none;
+  animation: none;
+  background: none;
+}
+@keyframes turn-sp-wave {
+  0%, 100% { transform: scale(0.65); opacity: 0.35; }
+  50%      { transform: scale(0.98); opacity: 0.95; }
+}
+
+/* sp-bloom · NEW · Counter-twisting petal bloom · 2s */
+.turn-anim.sp-bloom {
+  overflow: visible;
+}
+.turn-anim.sp-bloom::before,
+.turn-anim.sp-bloom::after {
+  content: "";
+  position: absolute;
+  inset: 12%;
+  border: none;
+  background: color-mix(in srgb, currentColor 80%, transparent);
+}
+.turn-anim.sp-bloom::before {
+  border-radius: 50% 0 50% 0;
+  animation: turn-sp-bloom-a 2s ease-in-out infinite;
+}
+.turn-anim.sp-bloom::after {
+  border-radius: 0 50% 0 50%;
+  animation: turn-sp-bloom-b 2s ease-in-out infinite;
+}
+@keyframes turn-sp-bloom-a {
+  0%, 100% { transform: scale(0.6) rotate(0deg); opacity: 0.4; }
+  50%      { transform: scale(1.0) rotate(90deg); opacity: 0.95; }
+}
+@keyframes turn-sp-bloom-b {
+  0%, 100% { transform: scale(0.6) rotate(0deg); opacity: 0.4; }
+  50%      { transform: scale(1.0) rotate(-90deg); opacity: 0.95; }
+}
+
+/* sp-spiral · NEW · Dual-arm pinwheel galaxy spiral · 1s */
+.turn-anim.sp-spiral {
+  border-radius: 50%;
+  overflow: hidden;
+  background: conic-gradient(from 0deg, currentColor 0deg, transparent 120deg, currentColor 180deg, transparent 300deg);
+  -webkit-mask: radial-gradient(circle at center, transparent 20%, #000 22%, #000 45%, transparent 47%, #000 65%, #000 88%, transparent 90%);
+          mask: radial-gradient(circle at center, transparent 20%, #000 22%, #000 45%, transparent 47%, #000 65%, #000 88%, transparent 90%);
+  animation: turn-sp-spin 1s linear infinite;
+}
+.turn-anim.sp-spiral::before,
+.turn-anim.sp-spiral::after {
+  content: none;
+  animation: none;
+  background: none;
+}
+
+/* sp-helix · NEW · 3D DNA double helix strand weaving · 2s */
+.turn-anim.sp-helix {
+  border-radius: 50%;
+  overflow: visible;
+  box-shadow: inset 0 0 0 0.06em color-mix(in srgb, currentColor 20%, transparent);
+}
+.turn-anim.sp-helix::before,
+.turn-anim.sp-helix::after {
+  content: "";
+  position: absolute;
+  width: 0.24em;
+  height: 0.24em;
+  border-radius: 50%;
+  border: none;
+  background: currentColor;
+  top: 50%;
+  left: 50%;
+  inset: auto;
+  margin: -0.12em 0 0 -0.12em;
+}
+.turn-anim.sp-helix::before {
+  animation: turn-sp-helix-a 2s ease-in-out infinite;
+}
+.turn-anim.sp-helix::after {
+  animation: turn-sp-helix-b 2s ease-in-out infinite;
+}
+@keyframes turn-sp-helix-a {
+  0%   { transform: translate(-0.3em, -0.3em) scale(1); opacity: 0.9; }
+  25%  { transform: translate(0.3em, 0) scale(0.6); opacity: 0.5; }
+  50%  { transform: translate(-0.3em, 0.3em) scale(1); opacity: 0.9; }
+  75%  { transform: translate(0.3em, 0) scale(1.3); opacity: 1; }
+  100% { transform: translate(-0.3em, -0.3em) scale(1); opacity: 0.9; }
+}
+@keyframes turn-sp-helix-b {
+  0%   { transform: translate(0.3em, 0.3em) scale(1); opacity: 0.9; }
+  25%  { transform: translate(-0.3em, 0) scale(1.3); opacity: 1; }
+  50%  { transform: translate(0.3em, -0.3em) scale(1); opacity: 0.9; }
+  75%  { transform: translate(-0.3em, 0) scale(0.6); opacity: 0.5; }
+  100% { transform: translate(0.3em, 0.3em) scale(1); opacity: 0.9; }
+}
+
+/* sp-nova · NEW · 8-ray stellar nova flash burst · 1s */
+.turn-anim.sp-nova {
+  overflow: visible;
+}
+.turn-anim.sp-nova::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: none;
+  background: currentColor;
+  clip-path: polygon(50% 0%, 58% 35%, 85% 15%, 65% 42%, 100% 50%, 65% 58%, 85% 85%, 58% 65%, 50% 100%, 42% 65%, 15% 85%, 35% 58%, 0% 50%, 35% 42%, 15% 15%, 42% 35%);
+  animation: turn-sp-nova-burst 1s ease-in-out infinite;
+}
+.turn-anim.sp-nova::after {
+  content: "";
+  position: absolute;
+  inset: 25%;
+  border-radius: 50%;
+  border: none;
+  background: currentColor;
+  opacity: 0.85;
+  animation: turn-sp-nova-core 1s ease-in-out infinite alternate;
+}
+@keyframes turn-sp-nova-burst {
+  0%, 100% { transform: scale(0.5) rotate(0deg); opacity: 0.3; }
+  50%      { transform: scale(1.05) rotate(45deg); opacity: 1; }
+}
+@keyframes turn-sp-nova-core {
+  0%   { transform: scale(0.5); opacity: 0.95; }
+  100% { transform: scale(1.2); opacity: 0.4; }
+}
+
+/* phosphor — green CRT block cursor blink (classic terminal caret).
+   Host resets clear sp-* paint so the terminal illusion stays intact. */
+[data-scheme="phosphor"] .turn-anim.turn-anim {
+  overflow: visible;
+  background: none;
+  animation: none;
+  -webkit-mask: none;
+          mask: none;
+  border: none;
+  box-shadow: none;
+  border-radius: 0;
+}
+[data-scheme="phosphor"] .turn-anim.turn-anim::before {
+  content: "";
+  inset: auto;
+  left: 18%;
+  top: 8%;
+  width: 55%;
+  height: 84%;
+  margin: 0;
+  border: none;
+  border-radius: 0;
+  background: currentColor;
+  clip-path: none;
+  opacity: 1;
+  animation: turn-cursor-blink 1s step-end infinite;
+}
+[data-scheme="phosphor"] .turn-anim.turn-anim::after {
+  content: none;
+  animation: none;
+  background: none;
+  border: none;
+}
+@keyframes turn-cursor-blink {
+  0%, 49.9% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+
+/* amber — amber CRT scanline sweep down the cell. */
+[data-scheme="amber"] .turn-anim.turn-anim {
+  border: 1px solid currentColor;
+  border-radius: 1px;
+  box-sizing: border-box;
+  background: none;
+  animation: none;
+  -webkit-mask: none;
+          mask: none;
+  box-shadow: none;
+}
+[data-scheme="amber"] .turn-anim.turn-anim::before {
+  content: "";
+  inset: auto;
+  left: 0;
+  right: 0;
+  top: 0;
+  width: auto;
+  height: 28%;
+  margin: 0;
+  border: none;
+  border-radius: 0;
+  background: currentColor;
+  clip-path: none;
+  opacity: 1;
+  animation: turn-scan 1s linear infinite;
+}
+[data-scheme="amber"] .turn-anim.turn-anim::after {
+  content: none;
+  animation: none;
+  background: none;
+  border: none;
+}
+@keyframes turn-scan {
+  0%   { top: -28%; opacity: 0.35; }
+  40%  { opacity: 1; }
+  100% { top: 100%;  opacity: 0.25; }
+}
+
+/* xt — IBM XT half-block underscore cursor (MDA/CGA text mode). */
+[data-scheme="xt"] .turn-anim.turn-anim {
+  overflow: visible;
+  background: none;
+  animation: none;
+  -webkit-mask: none;
+          mask: none;
+  border: none;
+  box-shadow: none;
+  border-radius: 0;
+}
+[data-scheme="xt"] .turn-anim.turn-anim::before {
+  content: "";
+  inset: auto;
+  left: 10%;
+  right: 10%;
+  bottom: 8%;
+  top: auto;
+  width: auto;
+  height: 22%;
+  margin: 0;
+  border: none;
+  border-radius: 0;
+  background: currentColor;
+  clip-path: none;
+  opacity: 1;
+  animation: turn-cursor-blink 1s step-end infinite;
+}
+[data-scheme="xt"] .turn-anim.turn-anim::after {
+  content: none;
+  animation: none;
+  background: none;
+  border: none;
+}
+
+/* BL-126 / BL-131: prefers-reduced-motion — static glyph, still visible, never blank. */
+@media (prefers-reduced-motion: reduce) {
+  .turn-anim,
+  .turn-anim::before,
+  .turn-anim::after {
+    animation: none !important;
+  }
+  .turn-anim::before {
+    opacity: 0.9;
+    transform: none;
+  }
+  .turn-anim::after {
+    opacity: 0.65;
+    transform: rotate(45deg) scale(0.85);
+  }
+  /* sp-ripple: mid ring + smaller ring + core (host radial) */
+  .turn-anim.sp-ripple::before {
+    transform: scale(0.72);
+    opacity: 0.55;
+  }
+  .turn-anim.sp-ripple::after {
+    transform: scale(0.4);
+    opacity: 0.35;
+  }
+  /* sp-conic / sp-comet: fixed wedge at rest */
+  .turn-anim.sp-conic,
+  .turn-anim.sp-comet {
+    transform: none;
+    opacity: 0.9;
+  }
+  .turn-anim.sp-comet::after {
+    opacity: 1;
+    transform: none;
+  }
+  /* sp-orbit: moon parked at 12 o'clock */
+  .turn-anim.sp-orbit::before {
+    transform: rotate(0deg) translateY(-0.32em);
+    opacity: 1;
+  }
+  /* sp-arc: static partial arc */
+  .turn-anim.sp-arc {
+    transform: none;
+    opacity: 0.95;
+  }
+  /* sp-starburst: half-rotated star + mid core */
+  .turn-anim.sp-starburst::before {
+    transform: rotate(45deg) scale(0.85);
+    opacity: 0.85;
+  }
+  .turn-anim.sp-starburst::after {
+    transform: scale(0.9);
+    opacity: 0.7;
+  }
+  /* sp-gyro: outer/inner arcs parked at 45° / -45° */
+  .turn-anim.sp-gyro::before {
+    transform: rotate(45deg);
+    opacity: 0.8;
+  }
+  .turn-anim.sp-gyro::after {
+    transform: rotate(-45deg);
+    opacity: 0.8;
+  }
+  /* sp-lattice: dual diamonds at 22.5° / 67.5° */
+  .turn-anim.sp-lattice::before {
+    transform: rotate(22.5deg) scale(0.85);
+    opacity: 0.8;
+  }
+  .turn-anim.sp-lattice::after {
+    transform: rotate(67.5deg) scale(0.85);
+    opacity: 0.8;
+  }
+  /* sp-baseline: static cross + diagonal */
+  .turn-anim.sp-baseline::before { opacity: 0.85; transform: scale(0.92); }
+  .turn-anim.sp-baseline::after { opacity: 0.65; transform: rotate(45deg) scale(0.85); }
+  /* sp-dual: static arcs */
+  .turn-anim.sp-dual::before,
+  .turn-anim.sp-dual::after { transform: none; opacity: 0.9; }
+  /* sp-expand: static arc at 45° */
+  .turn-anim.sp-expand::before { transform: rotate(45deg) scale(0.9); opacity: 0.85; }
+  /* sp-phase: static mid discs */
+  .turn-anim.sp-phase { opacity: 0.9; }
+  .turn-anim.sp-phase::before,
+  .turn-anim.sp-phase::after { transform: scale(0.85); opacity: 0.65; }
+  /* sp-ticks: static bar star */
+  .turn-anim.sp-ticks { transform: none; -webkit-mask: none; mask: none; opacity: 0.85; }
+  /* sp-target: static ring + core */
+  .turn-anim.sp-target::before { transform: scale(0.85); opacity: 0.85; }
+  .turn-anim.sp-target::after { transform: scale(0.85); opacity: 0.75; }
+  /* sp-twin: static satellites at 45° */
+  .turn-anim.sp-twin { transform: rotate(45deg); opacity: 0.8; }
+  /* sp-wave: static wave arcs */
+  .turn-anim.sp-wave::before { transform: scale(0.85); opacity: 0.8; }
+  /* sp-bloom: static petal star */
+  .turn-anim.sp-bloom::before { transform: scale(0.85) rotate(45deg); opacity: 0.85; }
+  .turn-anim.sp-bloom::after { transform: scale(0.85) rotate(-45deg); opacity: 0.85; }
+  /* sp-spiral: static spiral pinwheel */
+  .turn-anim.sp-spiral { transform: none; opacity: 0.85; }
+  /* sp-helix: static helix dots */
+  .turn-anim.sp-helix::before { transform: translate(-0.2em, -0.2em) scale(0.9); opacity: 0.85; }
+  .turn-anim.sp-helix::after { transform: translate(0.2em, 0.2em) scale(0.9); opacity: 0.85; }
+  /* sp-nova: static starburst flare */
+  .turn-anim.sp-nova::before { transform: scale(0.85) rotate(22.5deg); opacity: 0.85; }
+  .turn-anim.sp-nova::after { transform: scale(0.85); opacity: 0.75; }
+  [data-scheme="phosphor"] .turn-anim.turn-anim::before {
+    opacity: 1;
+    transform: none;
+  }
+  [data-scheme="amber"] .turn-anim.turn-anim::before {
+    top: 36%;
+    opacity: 0.9;
+    transform: none;
+  }
+  [data-scheme="xt"] .turn-anim.turn-anim::before {
+    opacity: 1;
+    transform: none;
+  }
+}
+/* BL-065: a turn silent for too long says so, and points at Stop. */
+.turn-stale { color: var(--red); font-weight: 600; }
+.turn-elapsed { color: var(--text-dim); opacity: 0.8; }
+.turn-trn {
+  color: var(--text-dim);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+/* BL-096: Stop inside the working bubble, right-aligned, two-tap armed.
+   Built exactly like Send (.btn-send, Qoder v0.4): a plain button of
+   --ctrl-w/--ctrl-h with its glyph as real text. Rest = red outline + a
+   small red ■ (same look as the composer .btn-send-stop). Armed "Stop
+   turn?" and requesting "Stopping…" are the same button grown to fit its
+   text with a red tint. No pseudo-elements, no svg, no negative margins,
+   no font-size:0 — those (2026-09-29..10-02) rendered wrong in the Android
+   APK WebView while Send, built this way, always rendered right. */
+.btn-stop-bubble {
+  flex: none;
+  align-self: flex-start;
+  box-sizing: border-box;
+  min-width: var(--ctrl-w);
+  height: var(--ctrl-h);
+  margin-left: auto;
+  padding: 0;
+  border: 1px solid var(--red);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--red);
+  /* Owner 2026-10-11: a clear solid square, not a dot. The ■ glyph is
+     ~0.6em tall, so 1.3rem fills about half the 24px box. */
+  font-size: 1.3rem;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.btn-stop-bubble:active { background: color-mix(in srgb, var(--red) 15%, transparent); }
+.btn-stop-bubble.stop-armed,
+.btn-stop-bubble.stop-requesting {
+  padding: 0 8px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  background: color-mix(in srgb, var(--red) 16%, var(--surface));
+}
+.btn-stop-bubble:disabled { opacity: 0.5; cursor: default; }
+/* Android APK <= 0.3.15 injects its own Stop CSS into every page
+   (android DevAuth.toolbarFixJs): `.btn-stop-bubble{background:var(--red)
+   !important;border:none!important;font-size:0!important;width:var(--ctrl-w)
+   !important;overflow:hidden!important}`. That painted Stop as a solid red
+   square in the app whatever this file said. Same look as above, re-asserted
+   with a higher-specificity !important so installed APKs match the browser.
+   Stop only ever renders inside #turn-poll (see currentStopBtn). */
+#turn-poll .btn-stop-bubble {
+  width: auto !important;
+  min-width: var(--ctrl-w) !important;
+  height: var(--ctrl-h) !important;
+  min-height: var(--ctrl-h) !important;
+  padding: 0 !important;
+  border: 1px solid var(--red) !important;
+  background: transparent !important;
+  color: var(--red) !important;
+  font-size: 1.3rem !important;
+  line-height: 1 !important;
+  overflow: visible !important;
+}
+#turn-poll .btn-stop-bubble:active {
+  background: color-mix(in srgb, var(--red) 15%, transparent) !important;
+}
+#turn-poll .btn-stop-bubble.stop-armed,
+#turn-poll .btn-stop-bubble.stop-requesting {
+  padding: 0 8px !important;
+  font-size: 0.7rem !important;
+  background: color-mix(in srgb, var(--red) 16%, var(--surface)) !important;
+}

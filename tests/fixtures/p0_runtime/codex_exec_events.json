@@ -1,0 +1,64 @@
+[
+  {
+    "type": "thread.started",
+    "thread_id": "01a00d1e-f302-71e1-82e1-4358bc30811f",
+    "_elapsed_s": 2.316
+  },
+  {
+    "type": "turn.started",
+    "_elapsed_s": 2.329
+  },
+  {
+    "type": "item.completed",
+    "item": {
+      "id": "item_0",
+      "type": "agent_message",
+      "text": "I\u2019ll inspect the working directory and read the matching file."
+    },
+    "_elapsed_s": 8.912
+  },
+  {
+    "type": "item.started",
+    "item": {
+      "id": "item_1",
+      "type": "command_execution",
+      "command": "/bin/bash -lc \"pwd && rg --files -g 'UNIQUE_PROBE_TOKEN*' . && probe_file=\"'$(rg --files -g '\"'UNIQUE_PROBE_TOKEN*' . | head -n 1) && test -n \\\"\"'$probe_file\" && sed -n '\"'1,20p' \\\"\"'$probe_file\"'",
+      "aggregated_output": "",
+      "exit_code": null,
+      "status": "in_progress"
+    },
+    "_elapsed_s": 11.1
+  },
+  {
+    "type": "item.completed",
+    "item": {
+      "id": "item_1",
+      "type": "command_execution",
+      "command": "/bin/bash -lc \"pwd && rg --files -g 'UNIQUE_PROBE_TOKEN*' . && probe_file=\"'$(rg --files -g '\"'UNIQUE_PROBE_TOKEN*' . | head -n 1) && test -n \\\"\"'$probe_file\" && sed -n '\"'1,20p' \\\"\"'$probe_file\"'",
+      "aggregated_output": "$PROBE/scratch\n./UNIQUE_PROBE_TOKEN_a7f3.txt\nUNIQUE_PROBE_TOKEN_a7f3\n",
+      "exit_code": 0,
+      "status": "completed"
+    },
+    "_elapsed_s": 11.1
+  },
+  {
+    "type": "item.completed",
+    "item": {
+      "id": "item_2",
+      "type": "agent_message",
+      "text": "UNIQUE_PROBE_TOKEN_a7f3 PROBE-OK"
+    },
+    "_elapsed_s": 12.707
+  },
+  {
+    "type": "turn.completed",
+    "usage": {
+      "input_tokens": 27696,
+      "cached_input_tokens": 24064,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 157,
+      "reasoning_output_tokens": 0
+    },
+    "_elapsed_s": 12.814
+  }
+]

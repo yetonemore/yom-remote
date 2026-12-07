@@ -1,0 +1,1165 @@
+{% extends "base.html" %}
+{% block title %}{{ conv.title or agent_label }} — {{ product_name }}{% endblock %}
+{% block bodyclass %}chat-body{% endblock %}
+{% block content %}
+<header class="app-header chat-header" role="banner">
+  <a href="/" class="btn-icon" title="Back to chats" aria-label="Back to chats">&#8592;</a>
+  {# BL-101/155: one compact identity line — surface + monitor + machine.
+     No extra online/version decoration; monitor aria-label carries state. #}
+  <span class="chat-title">
+    <span class="chat-title-surface toolbar-label">{{ agent_label }}</span>
+    {% if machine_name %}
+    <button type="button" class="chat-title-machine" title="Machines" aria-label="Machines"
+            aria-haspopup="dialog" onclick="openModal('machines-modal')">
+      {% set state_class = 'state-busy' if (busy_turns or running) else 'state-online' %}
+      {% set monitor_label = machine_name ~ (' active' if (busy_turns or running) else ' online') %}
+      {% with size=15 %}{% include "_monitor_icon.html" %}{% endwith %}
+      <span class="toolbar-label">{{ machine_name }}</span>
+      <span class="conn-route" data-conn-route hidden></span>
+      <span class="home-machine-caret" aria-hidden="true">▾</span>
+    </button>
+    {% endif %}
+  </span>
+  {% set chat_menu = true %}
+  {% include "_header_tools.html" %}
+</header>
+<div class="app-col">
+
+<div id="messages" class="messages">
+  {% if has_earlier and messages %}
+  <div id="load-earlier">
+    <button type="button" class="btn-chip load-earlier-btn"
+            hx-get="/c/{{ conv.id }}/earlier?before_id={{ messages[0].id }}"
+            hx-target="#load-earlier" hx-swap="outerHTML">
+      Load earlier messages
+    </button>
+  </div>
+  {% endif %}
+  {% for m in messages %}
+    {% include "_bubble.html" %}
+  {% endfor %}
+  {% if edit_text is defined and edit_text %}
+    {% include "_edit_last.html" %}
+  {% endif %}
+  {% if running %}
+  {# Page (re)loaded mid-turn: resume polling where the history ends. #}
+  <div id="turn-poll" class="turn-poll"
+       hx-get="/c/{{ conv.id }}/new?after_id={{ last_id }}"
+       hx-trigger="every 2s" hx-swap="outerHTML" hx-sync="this:abort">
+    {% include "_working.html" %}
+  </div>
+  {% endif %}
+</div>
+
+{# BL-040: shown when a reply lands while the user is scrolled up. #}
+<button id="jump-latest" class="jump-latest" type="button" hidden
+        onclick="scrollBottom()">&#8595;</button>
+
+{# Transient composer feedback (send failed / turn busy) — never silent. #}
+<div id="composer-toast" class="composer-toast" role="status" hidden></div>
+</div>{# /.app-col — messages only; composer stays a sibling so BL-169
+   bottom/side toolbars cannot cover it. #}
+
+<form id="composer" class="composer" hx-post="/c/{{ conv.id }}/send"
+      hx-target="#messages" hx-swap="beforeend" hx-encoding="multipart/form-data">
+  {# BL-038: single bordered box — textarea + chips + action row all inside. #}
+  <div class="composer-box">
+    <textarea id="composer-text" name="text" placeholder="Message {{ agent_label }}…"
+              rows="1" oninput="autoGrow();saveDraft()"></textarea>
+    <div id="attach-list" class="attach-list" hidden></div>
+    <div class="composer-actions">
+      <button type="button" class="btn-attach" title="Attach"
+              onclick="toggleAttachMenu()">+</button>
+      {# Two pickers. Inputs live in the composer (never inside the hidden
+         sheet). Labels activate them — no input.click(), no native Choose
+         Files widget on the menu. #}
+      <input type="file" id="gallery-input" name="files" multiple
+             accept="image/*,.png,.jpg,.jpeg,.gif,.webp,.heic"
+             style="position:fixed;left:0;bottom:0;width:1px;height:1px;opacity:0;overflow:hidden"
+             onchange="onAttachPicked(event)">
+      <input type="file" id="files-input" name="files" multiple
+             accept=".txt,.md,.log,.json,.yaml,.yml,.csv,.pdf,.png,.jpg,.jpeg,.gif,.webp,.heic"
+             style="position:fixed;left:0;bottom:0;width:1px;height:1px;opacity:0;overflow:hidden"
+             onchange="onAttachPicked(event)">
+      <span class="composer-spacer"></span>
+      {# While a turn runs, BTW is the composer primary (queue next).
+         Send-family styling, accent tint, uppercase + up arrow.
+         BL-096: Stop moved into the working bubble (two-tap armed). #}
+      <button id="btw-btn" type="submit" name="btw" value="1" class="btn-send btn-btw" hidden
+              title="Queue without interrupting the current turn">BTW &#8593;</button>
+      <button id="send-btn" type="submit" class="btn-send" title="Send">&#8593;</button>
+    </div>
+  </div>
+  <div id="attach-menu" class="attach-menu" hidden>
+    <label class="attach-menu-item" for="gallery-input">
+      <span class="attach-menu-icon"><svg class="icon" width="20" height="20" aria-hidden="true"><use href="#icon-camera"/></svg></span> Gallery
+    </label>
+    <label class="attach-menu-item" for="files-input">
+      <span class="attach-menu-icon"><svg class="icon" width="20" height="20" aria-hidden="true"><use href="#icon-document"/></svg></span> Files
+    </label>
+    <button type="button" class="attach-menu-item" onclick="showSnippets('templates')">
+      <span class="attach-menu-icon"><svg class="icon" width="20" height="20" aria-hidden="true"><use href="#icon-clipboard"/></svg></span> Templates
+    </button>
+    <button type="button" class="attach-menu-item" onclick="showSnippets('bits')">
+      <span class="attach-menu-icon"><svg class="icon" width="20" height="20" aria-hidden="true"><use href="#icon-pencil"/></svg></span> Prompt bits
+    </button>
+  </div>
+  {# Snippet sub-panel: slides in when Templates or Prompt bits is tapped.
+     MUST remain INSIDE .composer (position:relative): .attach-menu's
+     bottom:calc(100%+8px) resolves against the composer. Outside the form the
+     containing block becomes the viewport and the panel renders off the top
+     of the screen — the base defect that left +/Add unclickable. #}
+  <div id="snippet-panel" class="attach-menu" hidden>
+    <div class="snippet-panel-head">
+      <button type="button" class="btn-icon btn-icon-dim" onclick="backToAttachMenu()">&#8592;</button>
+      <span id="snippet-panel-title" class="snippet-panel-title">Templates</span>
+      <button type="button" class="btn-icon btn-icon-dim" onclick="addSnippet()" title="Add">+</button>
+    </div>
+    <div id="snippet-list" class="snippet-list"></div>
+  </div>
+</form>
+{# Add/edit snippet: accessible in-page dialog. Edit uses PUT on the existing
+   id (BL-164) — never delete+recreate, which would drop the saved id. #}
+<dialog id="snippet-add-modal" class="modal" aria-labelledby="snippet-add-title" aria-modal="true">
+  <div class="modal-head">
+    <h2 id="snippet-add-title">Add template</h2>
+    <button type="button" class="btn-icon btn-icon-dim" onclick="this.closest('dialog').close()"><svg class="icon" width="16" height="16" aria-hidden="true"><use href="#icon-close"/></svg></button>
+  </div>
+  <div class="snippet-add-fields">
+    <label class="snippet-add-label" for="snippet-name-input">Name</label>
+    <input type="text" id="snippet-name-input" maxlength="80" autocomplete="off"
+           placeholder="e.g. Standup summary">
+    <label class="snippet-add-label" for="snippet-text-input">Text</label>
+    <textarea id="snippet-text-input" rows="4"
+              placeholder="Templates can use {{ '{{name}}' }} placeholders."></textarea>
+    <div id="snippet-add-error" class="snippet-add-error" role="alert" hidden></div>
+  </div>
+  <div class="snippet-add-actions">
+    <button type="button" class="btn-chip"
+            onclick="document.getElementById('snippet-add-modal').close()">Cancel</button>
+    <button type="button" class="btn-chip btn-chip-accent" id="snippet-add-save"
+            onclick="submitSnippet()">Save</button>
+  </div>
+</dialog>
+
+<dialog id="chat-menu-modal" class="modal">
+  <div class="modal-head">
+    <h2>{{ conv.title or "This chat" }}</h2>
+    <button type="button" class="btn-icon btn-icon-dim" onclick="this.closest('dialog').close()"><svg class="icon" width="16" height="16" aria-hidden="true"><use href="#icon-close"/></svg></button>
+  </div>
+  {# Identity in the modal: monitor + nickname; hostname only when it
+     adds information the header does not already show. #}
+  <div class="settings-row">
+    <span>Machine</span>
+    <span class="settings-machine">
+      {% set state_class = 'state-busy' if (busy_turns or running) else 'state-online' %}
+      {% set monitor_label = machine_name ~ (' active' if (busy_turns or running) else ' online') %}
+      {% with size=14 %}{% include "_monitor_icon.html" %}{% endwith %}
+      {{ machine_name }}{% if hostname and hostname != machine_name %} · {{ hostname }}{% endif %}
+    </span>
+  </div>
+  {% include "_session_tools.html" %}
+  {# BL-098: "Agent" → "Surface" display rename. Surface alone; machine above. #}
+  <div class="settings-row">
+    <span>Surface</span>
+    <span>{{ agent_label }}</span>
+  </div>
+  {# Model id — only absolute knowledge (e.g. Grok session sidecar). Config
+     profile.model is "what we asked for", not proof of what ran — do not show
+     it as the model (AB-D47: n/a better than a false id). #}
+  <div class="settings-row">
+    <span>Model</span>
+    <span class="text-dim">
+      {% if grok_model_id %}{{ grok_model_id }}
+      {% else %}<span class="text-dim-italic">n/a</span>{% endif %}
+    </span>
+  </div>
+  {# BL-095: Mode row only when NOT live — on a live bridge it carries zero info.
+     Session row made self-explanatory: mechanism in words, sid truncated 8. #}
+  {% if mode != 'live' %}
+  <div class="settings-row">
+    <span>Mode</span>
+    <span class="badge badge-setup">{{ mode }} — canned replies</span>
+  </div>
+  {% endif %}
+  <div class="settings-row settings-row-stack">
+    <span>Session</span>
+    <span class="text-dim">
+      {% if warm %}
+        Warm · {% if warm_hot %}process live{% else %}cold, starts on next message{% endif %}
+      {% else %}
+        Headless · resumed per turn
+      {% endif %}
+      {%- if conv.agent_session_id %} · {{ conv.agent_session_id[:8] }}&#8230;{% endif %}
+    </span>
+  </div>
+  {# BL-044: session properties — where this agent actually works. #}
+  {% if profile_cwd %}
+  <div class="settings-row settings-row-stack">
+    <span>Project</span>
+    <span class="text-dim">{{ project_name }}{% if git_branch %} · <span class="git-branch">&#9095; {{ git_branch }}</span>{% endif %}</span>
+  </div>
+  <div class="settings-row settings-row-stack">
+    <span>Folder</span>
+    <span class="text-dim session-cwd">{{ profile_cwd }}</span>
+  </div>
+  {% endif %}
+  {% include "_prefs.html" %}
+  {# BL-047: same actions as the home-row menu — rename, archive, delete. #}
+  {# In-place rename: fetch submit, dialog stays open and shows the new
+     name — a full redirect reads as "the rename ate my menu". #}
+  <form method="post" action="/c/{{ conv.id }}/rename" class="rename-form"
+        onsubmit="return renameChat(this)">
+    <input type="text" name="title" maxlength="80" required
+           value="{{ conv.title }}" placeholder="Chat name">
+    <button type="submit" class="btn-icon" title="Rename" aria-label="Rename">
+      <svg class="icon" width="18" height="18" aria-hidden="true"><use href="#icon-pencil"/></svg>
+    </button>
+  </form>
+  <div class="menu-icon-row" role="toolbar" aria-label="Chat actions">
+    {% if conv.archived %}
+    <form method="post" action="/c/{{ conv.id }}/unarchive">
+      <button type="submit" class="btn-icon" title="Unarchive" aria-label="Unarchive">
+        <svg class="icon" width="18" height="18" aria-hidden="true"><use href="#icon-archive"/></svg>
+      </button>
+    </form>
+    {% else %}
+    <span class="menu-icon-action">
+      <button type="button" class="btn-icon" title="Archive" aria-label="Archive"
+              onclick="this.hidden=true;this.nextElementSibling.hidden=false;">
+        <svg class="icon" width="18" height="18" aria-hidden="true"><use href="#icon-archive"/></svg>
+      </button>
+      <div class="confirm-row" hidden>
+        <span class="confirm-text">Archive this chat? You can restore it from Archived.</span>
+        <div class="confirm-actions">
+          <form method="post" action="/c/{{ conv.id }}/archive" class="inline-form">
+            <button type="submit" class="btn-chip">Yes, archive</button>
+          </form>
+          <button type="button" class="btn-chip"
+                  onclick="var r=this.closest('.confirm-row');r.hidden=true;r.previousElementSibling.hidden=false;">Cancel</button>
+        </div>
+      </div>
+    </span>
+    {% endif %}
+    <a class="btn-icon" href="/c/{{ conv.id }}/export" title="Export markdown" aria-label="Export markdown">
+      <svg class="icon" width="18" height="18" aria-hidden="true"><use href="#icon-export"/></svg>
+    </a>
+    <button type="button" class="btn-icon btn-icon-danger" title="Delete chat" aria-label="Delete chat"
+            onclick="this.hidden=true;this.nextElementSibling.hidden=false;">
+      <svg class="icon" width="18" height="18" aria-hidden="true"><use href="#icon-trash"/></svg>
+    </button>
+  <div class="confirm-row" hidden>
+    <span class="confirm-text">Delete this chat and its history? This cannot be undone.</span>
+    <div class="confirm-actions">
+      {# BL-097: destructive on top (red fill), Cancel at bottom (thumb-safe). #}
+      <form method="post" action="/c/{{ conv.id }}/delete" class="inline-form">
+        <button type="submit" class="btn-chip btn-chip-danger">Yes, delete</button>
+      </form>
+      <button type="button" class="btn-chip"
+              onclick="var r=this.closest('.confirm-row');r.hidden=true;r.previousElementSibling.hidden=false;">Cancel</button>
+    </div>
+  </div>
+  </div>
+</dialog>
+{% include "_machines_modal.html" %}
+{% endblock %}
+{% block scripts %}
+<script>
+  var attachMenu = document.getElementById('attach-menu');
+  var snippetPanel = document.getElementById('snippet-panel');
+  var galleryInput = document.getElementById('gallery-input');
+  var filesInput = document.getElementById('files-input');
+  function toggleAttachMenu() {
+    var show = attachMenu.hidden;
+    attachMenu.hidden = !show;
+    snippetPanel.hidden = true;
+    if (show) {
+      // close on outside tap
+      setTimeout(function () {
+        document.addEventListener('click', closeAttachOnOutside, {once: true});
+      }, 0);
+    }
+  }
+  function closeAttachMenu() {
+    attachMenu.hidden = true;
+    snippetPanel.hidden = true;
+  }
+  function closeAttachOnOutside(e) {
+    if (pickingFile) return;
+    // Clicks inside an open <dialog> (e.g. the Add-snippet sheet) are NOT
+    // outside taps: the dialog floats outside #snippet-panel in the DOM, so
+    // without this guard Save/Cancel would hide the panel mid-flow.
+    if (e.target.closest && e.target.closest('dialog')) {
+      if (!attachMenu.hidden || !snippetPanel.hidden) {
+        setTimeout(function () {
+          document.addEventListener('click', closeAttachOnOutside, {once: true});
+        }, 0);
+      }
+      return;
+    }
+    var menuOpen = !attachMenu.hidden || !snippetPanel.hidden;
+    if (menuOpen && !attachMenu.contains(e.target)
+        && !snippetPanel.contains(e.target)
+        && !e.target.classList.contains('btn-attach')) {
+      closeAttachMenu();
+      return;
+    }
+    // re-arm if still open
+    if (menuOpen) {
+      setTimeout(function () {
+        document.addEventListener('click', closeAttachOnOutside, {once: true});
+      }, 0);
+    }
+  }
+  var pendingAttach = [];
+  var pickingFile = false;
+  function onAttachPicked(ev) {
+    pickingFile = false;
+    rememberAttach(ev.target);
+    closeAttachMenu();
+    syncAttach(ev);
+  }
+  function rememberAttach(input) {
+    pendingAttach = pendingAttach.filter(function (e) { return e.src !== input; });
+    Array.prototype.forEach.call(input.files || [], function (f) {
+      pendingAttach.push({file: f, src: input});
+    });
+  }
+  function restoreAttachInputs() {
+    if (typeof DataTransfer === 'undefined') return;
+    [galleryInput, filesInput].forEach(function (input) {
+      if (!input) return;
+      var dt = new DataTransfer();
+      pendingAttach.forEach(function (e) {
+        if (e.src === input) dt.items.add(e.file);
+      });
+      try { input.files = dt.files; } catch (err) {}
+    });
+  }
+  if (galleryInput) {
+    galleryInput.addEventListener('pointerdown', function () { pickingFile = true; });
+  }
+  if (filesInput) {
+    filesInput.addEventListener('pointerdown', function () { pickingFile = true; });
+  }
+  if (attachMenu) {
+    attachMenu.addEventListener('pointerdown', function (e) {
+      if (e.target && e.target.closest && e.target.closest('label.attach-menu-item')) {
+        pickingFile = true;
+      }
+    });
+  }
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) pickingFile = true;
+  });
+  // ---- Snippets (templates + prompt bits) ----
+  var snippets = {templates: [], bits: []};
+  var snippetKind = 'templates';
+  var snippetLoadError = '';
+  // Returns its promise so callers can chain renderSnippets() after a
+  // successful reload. Non-2xx / network errors keep the last good list and
+  // record a message instead of silently blanking the panel (the old code
+  // swallowed both and returned undefined, breaking .then(renderSnippets)).
+  function loadSnippets() {
+    return fetch('/api/snippets').then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (d) {
+        if (!r.ok) throw new Error(yomPlain(r.status, d, 'read', 'Could not load snippets.'));
+        return d;
+      });
+    }).then(function (d) {
+      snippets = d || {templates: [], bits: []};
+      snippetLoadError = '';
+      return snippets;
+    }).catch(function (err) {
+      var msg = (err && err.message) || '';
+      var raw = !msg || msg === 'Failed to fetch' || /^HTTP\s+\d/.test(msg) || msg.charAt(0) === '{'
+        || (window.yomIsRawCode && yomIsRawCode(msg));
+      snippetLoadError = raw ? yomPlain(0, null, 'read', 'Could not load snippets.') : msg;
+      return snippets;
+    });
+  }
+  function showSnippets(kind) {
+    snippetKind = kind;
+    attachMenu.hidden = true;
+    snippetPanel.hidden = false;
+    document.getElementById('snippet-panel-title').textContent =
+      kind === 'templates' ? 'Templates' : 'Prompt bits';
+    loadSnippets().then(renderSnippets);
+  }
+  function backToAttachMenu() {
+    snippetPanel.hidden = true;
+    attachMenu.hidden = false;
+    setTimeout(function () {
+      document.addEventListener('click', closeAttachOnOutside, {once: true});
+    }, 0);
+  }
+  function renderSnippets() {
+    var list = document.getElementById('snippet-list');
+    list.innerHTML = '';
+    // Load failed: keep any cached entries visible below a banner that offers
+    // a REAL Retry action. "+" stays Add-only and is never described as retry.
+    if (snippetLoadError) {
+      var errBox = document.createElement('div');
+      errBox.className = 'snippet-error-banner';
+      errBox.setAttribute('role', 'alert');
+      var errMsg = document.createElement('span');
+      errMsg.className = 'snippet-error-text';
+      errMsg.textContent = snippetLoadError;
+      var retryBtn = document.createElement('button');
+      retryBtn.type = 'button';
+      retryBtn.className = 'btn-chip snippet-retry-btn';
+      retryBtn.textContent = 'Retry';
+      retryBtn.onclick = retrySnippets;
+      errBox.appendChild(errMsg);
+      errBox.appendChild(retryBtn);
+      list.appendChild(errBox);
+    }
+    var items = snippets[snippetKind] || [];
+    if (!items.length) {
+      var empty = document.createElement('div');
+      empty.className = 'snippet-empty text-dim';
+      empty.textContent = snippetLoadError
+        ? 'No cached ' + (snippetKind === 'templates' ? 'templates' : 'prompt bits') + ' to show.'
+        : 'No ' + (snippetKind === 'templates' ? 'templates' : 'prompt bits') + ' yet. Tap + to add one.';
+      list.appendChild(empty);
+      return;
+    }
+    items.forEach(function (s) {
+      var row = document.createElement('div');
+      row.className = 'snippet-row';
+      var body = document.createElement('button');
+      body.type = 'button';
+      body.className = 'snippet-row-body';
+      body.textContent = s.name || s.text.slice(0, 40);
+      body.title = s.text;
+      body.onclick = function () { insertSnippet(s); };
+      var edit = document.createElement('button');
+      edit.type = 'button';
+      edit.className = 'snippet-row-edit';
+      edit.textContent = '\u270E';
+      edit.title = 'Edit';
+      edit.setAttribute('aria-label', 'Edit ' + (s.name || 'snippet'));
+      edit.onclick = function () { editSnippet(s); };
+      var del = document.createElement('button');
+      del.type = 'button';
+      del.className = 'snippet-row-del';
+      del.textContent = '\u2715';
+      del.title = 'Delete';
+      del.setAttribute('aria-label', 'Delete ' + (s.name || 'snippet'));
+      del.onclick = function () { deleteSnippet(s.id); };
+      row.appendChild(body);
+      row.appendChild(edit);
+      row.appendChild(del);
+      list.appendChild(row);
+    });
+  }
+  function retrySnippets() {
+    loadSnippets().then(function () {
+      renderSnippets();
+      if (!snippetLoadError) showToast('Snippets reloaded.');
+    });
+  }
+  function insertSnippet(s) {
+    var ta = document.getElementById('composer-text');
+    if (snippetKind === 'templates') {
+      ta.value = s.text;
+    } else {
+      // prompt bits: insert at cursor position
+      var start = ta.selectionStart || 0;
+      var end = ta.selectionEnd || 0;
+      var before = ta.value.substring(0, start);
+      var after = ta.value.substring(end);
+      var sep = before && !before.endsWith(' ') ? ' ' : '';
+      ta.value = before + sep + s.text + after;
+      var pos = (before + sep + s.text).length;
+      ta.setSelectionRange(pos, pos);
+    }
+    autoGrow();
+    closeAttachMenu();
+    ta.focus();
+  }
+  // Add via an accessible in-page dialog (blocking prompt() is gone).
+  // Edit reuses the same dialog and PUTs the existing id (BL-164) so the
+  // saved row is updated in place — never delete+recreate.
+  var snippetEditing = null;
+  function addSnippet() {
+    snippetEditing = null;
+    document.getElementById('snippet-add-title').textContent =
+      snippetKind === 'templates' ? 'Add template' : 'Add prompt bit';
+    document.getElementById('snippet-name-input').value = '';
+    document.getElementById('snippet-text-input').value = '';
+    hideSnippetError();
+    openModal('snippet-add-modal');
+    document.getElementById('snippet-name-input').focus();
+  }
+  function editSnippet(s) {
+    snippetEditing = {id: s.id, rev: s.rev || 0};
+    document.getElementById('snippet-add-title').textContent =
+      snippetKind === 'templates' ? 'Edit template' : 'Edit prompt bit';
+    document.getElementById('snippet-name-input').value = s.name || '';
+    document.getElementById('snippet-text-input').value = s.text || '';
+    hideSnippetError();
+    openModal('snippet-add-modal');
+    document.getElementById('snippet-name-input').focus();
+  }
+  function hideSnippetError() {
+    var e = document.getElementById('snippet-add-error');
+    e.hidden = true;
+    e.textContent = '';
+  }
+  function showSnippetError(msg) {
+    var e = document.getElementById('snippet-add-error');
+    e.hidden = false;
+    e.textContent = msg;
+  }
+  function submitSnippet() {
+    var name = document.getElementById('snippet-name-input').value.trim();
+    var text = document.getElementById('snippet-text-input').value.trim();
+    if (!name || !text) {
+      showSnippetError('Both a name and text are required.');
+      return;
+    }
+    var save = document.getElementById('snippet-add-save');
+    save.disabled = true;
+    var editing = snippetEditing;
+    var url = editing
+      ? '/api/snippets/' + snippetKind + '/' + encodeURIComponent(editing.id)
+      : '/api/snippets';
+    var body = editing
+      ? {name: name, text: text, rev: editing.rev}
+      : {kind: snippetKind, name: name, text: text};
+    fetch(url, {
+      method: editing ? 'PUT' : 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify(body)
+    }).then(function (r) {
+      return r.json().catch(function () { return {}; })
+        .then(function (d) { return {ok: r.ok, status: r.status, d: d}; });
+    }).then(function (res) {
+      save.disabled = false;
+      if (!res.ok) {
+        if (res.status === 409) {
+          showSnippetError(
+            'This snippet changed on the bridge. Reload the list, then edit again.');
+          return;
+        }
+        showSnippetError(yomPlain(res.status, res.d, 'write', 'Could not save the snippet.'));
+        return;
+      }
+      snippetEditing = null;
+      document.getElementById('snippet-add-modal').close();
+      showToast(editing ? 'Snippet updated.' : 'Snippet saved.');
+      loadSnippets().then(renderSnippets);
+    }).catch(function () {
+      save.disabled = false;
+      showSnippetError('Could not reach the bridge \u2014 snippet not saved.');
+    });
+  }
+  function deleteSnippet(id) {
+    // Surface DELETE failures visibly and KEEP the cached row — a non-2xx or
+    // dropped request must never silently blank the list (base swallowed both).
+    fetch('/api/snippets/' + snippetKind + '/' + id, {method: 'DELETE'}
+    ).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (d) {
+        if (!r.ok) {
+          showToast(yomPlain(r.status, d, 'write', "Couldn't delete that.") + ' It is still here.');
+          return;
+        }
+        showToast('Snippet deleted.');
+        loadSnippets().then(renderSnippets);
+      });
+    }).catch(function () {
+      showToast('Delete did not reach the bridge \u2014 snippet kept.');
+    });
+  }
+  loadSnippets();
+  var ta = document.getElementById('composer-text');
+  var msgs = document.getElementById('messages');
+  function autoGrow() {
+    ta.style.height = 'auto';
+    ta.style.height = Math.min(ta.scrollHeight, 160) + 'px';
+  }
+  // Composer draft (usability fix): a typed-but-unsent prompt must survive
+  // navigation (back → list → reopen) and a failed/blocked send. Persist per
+  // conversation; clear only when the server confirms the message (composerSent).
+  var DRAFT_KEY = 'bridge-draft-{{ conv.id }}';
+  function saveDraft() {
+    try { localStorage.setItem(DRAFT_KEY, ta.value); } catch (e) {}
+  }
+  function clearDraft() {
+    try { localStorage.removeItem(DRAFT_KEY); } catch (e) {}
+  }
+  function restoreDraft() {
+    try {
+      var d = localStorage.getItem(DRAFT_KEY);
+      if (d && !ta.value) { ta.value = d; autoGrow(); }
+    } catch (e) {}
+  }
+  var toastTimer = 0;
+  function showToast(msg) {
+    var t = document.getElementById('composer-toast');
+    t.textContent = msg;
+    t.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.hidden = true; }, 4000);
+  }
+  // Clear the composer ONLY when the server accepted the message (real send or
+  // btw queue). A bare 200 (dropped double-submit) must never wipe the text.
+  document.body.addEventListener('composerSent', function () {
+    pendingAttach = [];
+    pickingFile = false;
+    document.getElementById('composer').reset();
+    clearDraft();
+    autoGrow();
+    syncAttach();
+  });
+  document.body.addEventListener('turnBusy', function () {
+    var caps = currentCaps();
+    if (caps.can_stop && caps.can_btw) {
+      showToast('A turn is still running — tap ⏹ to stop it, or BTW ↑ to queue this.');
+    } else if (caps.can_btw) {
+      showToast('A turn is still running — use BTW ↑ to queue this after it.');
+    } else if (caps.can_stop) {
+      showToast('A turn is still running — tap ⏹ to stop it, or wait for it to finish.');
+    } else {
+      showToast('A turn is still running — wait for it to finish.');
+    }
+  });
+  var composerForm = document.getElementById('composer');
+  composerForm.addEventListener('submit', function () {
+    restoreAttachInputs();
+  });
+  composerForm.addEventListener('htmx:sendError', function () {
+    showToast('Not sent — connection issue. Your message is kept; try again.');
+  });
+  composerForm.addEventListener('htmx:responseError', function () {
+    showToast('Not sent — server error. Your message is kept; try again.');
+  });
+  function syncComposer() {
+    // BL-096: Stop lives in the working bubble; no composer stop button.
+    // BL-114b: when BTW is disabled (localStorage bridge-btw), keep Send
+    // visible but disabled during a run — an inert arrow is honest then.
+    // C2: BTW also requires the SESSION capability — a visible control must
+    // never promise what the runtime cannot honor.
+    var running = !!document.getElementById('turn-poll');
+    var send = document.getElementById('send-btn');
+    var btw = document.getElementById('btw-btn');
+    var btwOn = typeof isBtwOn === 'function' ? isBtwOn() : true;
+    var caps = currentCaps();
+    var btwAllowed = !!caps.can_btw;
+    document.querySelectorAll('.btw-toggle').forEach(function (toggle) {
+      toggle.disabled = !btwAllowed;
+      toggle.setAttribute('aria-disabled', btwAllowed ? 'false' : 'true');
+      toggle.title = btwAllowed
+        ? 'Queue after the current turn'
+        : 'Unavailable for this session';
+    });
+    if (running && btwOn && btwAllowed) {
+      send.hidden = true;
+      send.disabled = false;
+      btw.hidden = false;
+    } else if (running && (!btwOn || !btwAllowed)) {
+      send.hidden = false;
+      send.disabled = true;
+      btw.hidden = true;
+    } else {
+      send.hidden = false;
+      send.disabled = false;
+      btw.hidden = true;
+    }
+    syncMachineState(running);
+  }
+  // BL-135: machine monitor must flip green while a turn runs, without a
+  // full page reload. Template classes are a seed only; the 2s poll already
+  // owns "is a turn in flight" via #turn-poll presence — reuse that signal
+  // for every .icon-machine-state on the page (header + chat-menu modal).
+  function syncMachineState(busy) {
+    if (typeof busy !== 'boolean') {
+      busy = !!document.getElementById('turn-poll');
+    }
+    // Shared with base.html setMachineState when present.
+    if (typeof setMachineState === 'function') {
+      setMachineState(busy ? 'busy' : 'online');
+      return;
+    }
+    document.querySelectorAll('.icon-machine-state').forEach(function (el) {
+      el.classList.remove('state-busy', 'state-online', 'state-offline');
+      el.classList.add(busy ? 'state-busy' : 'state-online');
+    });
+  }
+  // ---- BL-096: Stop in working bubble, two-tap armed ----
+  // The Stop button lives inside _working.html (swapped by the 2 s poll).
+  // Both "armed" (first tap) and "requesting" (second tap, POST in flight)
+  // states are held on page-level variables so they survive a poll swap.
+  // Anything that runs later than the click handler itself — the 3 s
+  // disarm timer or the fetch then/catch — must look up the CURRENT Stop
+  // button via currentStopBtn() rather than reuse the element reference
+  // it closed over, since that node can be gone the moment a swap
+  // replaces #turn-poll's contents.
+  var stopArmed = false;
+  var stopRequesting = false;
+  var stopTimer = 0;
+  function currentStopBtn() {
+    return document.querySelector('#turn-poll .btn-stop-bubble');
+  }
+  // One place sets Stop's look. Plain text on a plain button, same as Send:
+  // '\u25A0' at rest, 'Stop turn?' armed, 'Stopping\u2026' after confirm.
+  function setStopState(btn, state) {
+    if (!btn) return;
+    btn.classList.remove('stop-armed', 'stop-requesting');
+    if (state === 'armed') {
+      btn.textContent = 'Stop turn?';
+      btn.classList.add('stop-armed');
+      btn.disabled = false;
+      btn.setAttribute('aria-label', 'Stop turn?');
+    } else if (state === 'requesting') {
+      btn.textContent = 'Stopping\u2026';
+      btn.classList.add('stop-requesting');
+      btn.disabled = true;
+      btn.setAttribute('aria-label', 'Stopping\u2026');
+    } else {
+      btn.textContent = '\u25A0';
+      btn.disabled = false;
+      btn.setAttribute('aria-label', 'Stop turn');
+    }
+  }
+  function armStop(btn) {
+    if (stopArmed) {
+      // Second tap within 3 s: actually stop the turn.
+      stopArmed = false;
+      stopRequesting = true;
+      clearTimeout(stopTimer);
+      var gen = btn.getAttribute('data-generation') || '';
+      var rid = btn.getAttribute('data-run-id') || '';
+      var url = '/c/' + CONV_ID + '/stop';
+      var qs = [];
+      if (gen) qs.push('generation=' + encodeURIComponent(gen));
+      if (rid) qs.push('run_id=' + encodeURIComponent(rid));
+      if (qs.length) url += '?' + qs.join('&');
+      setStopState(btn, 'requesting');
+      // C3: only an ACCEPTED stop keeps the button disabled. A stale/refused
+      // fence re-arms with the reason — the phone must never grey out on a
+      // Stop that killed nothing.
+      fetch(url, {method: 'POST'}).then(function (r) {
+        return r.json();
+      }).then(function (d) {
+        if (d && d.accepted) {
+          if (d.degraded) {
+            showToast((d.reason) || 'descendant cleanup could not be confirmed');
+          }
+          return;  // poll swaps the instrument away soon
+        }
+        stopRequesting = false;
+        var why = (d && d.reason) || 'Stop was not applied';
+        var cur = currentStopBtn();
+        if (cur) {
+          if (d && d.generation) cur.setAttribute('data-generation', d.generation);
+          if (d && d.run_id) cur.setAttribute('data-run-id', d.run_id);
+          setStopState(cur, 'rest');
+        }
+        showToast(why + ' — tap Stop again to stop the current run.');
+      }).catch(function () {
+        stopRequesting = false;
+        var cur2 = currentStopBtn();
+        if (cur2) setStopState(cur2, 'rest');
+        showToast('Stop did not reach the bridge — try again.');
+      });
+      return;
+    }
+    // First tap: arm — red "Stop turn?", 3 s auto-disarm.
+    stopArmed = true;
+    setStopState(btn, 'armed');
+    clearTimeout(stopTimer);
+    stopTimer = setTimeout(function () {
+      stopArmed = false;
+      // Disarm whichever Stop button is currently in the DOM (a poll swap
+      // since arming may have replaced `btn` with a fresh node).
+      var cur = currentStopBtn();
+      if (cur) setStopState(cur, 'rest');
+    }, 3000);
+  }
+  function rearmStopBubble() {
+    // Re-apply whichever page-level Stop state is active to the fresh
+    // Stop button inside the just-swapped #turn-poll.
+    var btn = currentStopBtn();
+    if (!btn) return;
+    if (stopRequesting) setStopState(btn, 'requesting');
+    else if (stopArmed) setStopState(btn, 'armed');
+  }
+  // Events panel: user-controlled and sticky across the 2s poll swap.
+  // Same trap as Stop — #turn-poll is outerHTML-replaced, so <details>
+  // would collapse unless we hold open-state on a page-level flag.
+  // BL-153: Events-internal scroll is independent of transcript follow.
+  var eventsOpen = false;
+  var eventsFollow = true;
+  var eventsScrollTop = 0;
+  var eventsUnseen = false;
+  var eventsCount = 0;
+  var eventsLastSeq = 0;
+  var eventsRunId = '';
+  var eventsIgnoreToggle = false;
+  function eventsPanel() {
+    return document.querySelector('#turn-poll details.turn-details');
+  }
+  function eventsBodyOf(d) {
+    return d ? d.querySelector('.turn-details-body') : null;
+  }
+  function eventsNearBottom(el) {
+    if (!el) return true;
+    return el.scrollHeight - el.scrollTop - el.clientHeight < 48;
+  }
+  function eventsItemCount(el) {
+    return el ? el.querySelectorAll('.turn-events > li').length : 0;
+  }
+  function eventsLastSeqOf(d) {
+    var instrument = d && d.closest ? d.closest('#turn-poll') : null;
+    instrument = instrument && instrument.querySelector('.turn-instrument');
+    var raw = instrument && instrument.getAttribute('data-last-seq');
+    var seq = Number(raw);
+    return Number.isFinite(seq) && seq >= 0 ? seq : 0;
+  }
+  function eventsRunIdOf(d) {
+    var poll = d && d.closest ? d.closest('#turn-poll') : null;
+    var instrument = poll && poll.querySelector('.turn-instrument');
+    return instrument ? (instrument.getAttribute('data-run-id') || '') : '';
+  }
+  function syncEventsJump(d) {
+    var btn = d && d.querySelector('.events-jump');
+    if (!btn) return;
+    btn.hidden = !eventsUnseen;
+  }
+  function jumpEventsLatest(btn) {
+    var d = btn && btn.closest ? btn.closest('details.turn-details') : eventsPanel();
+    var body = eventsBodyOf(d);
+    if (!body) return;
+    body.scrollTop = body.scrollHeight;
+    eventsFollow = true;
+    eventsUnseen = false;
+    eventsScrollTop = body.scrollTop;
+    syncEventsJump(d);
+  }
+  function scrollEventsToLatest(d) {
+    var body = eventsBodyOf(d);
+    if (!body) return;
+    body.scrollTop = body.scrollHeight;
+    eventsFollow = true;
+    eventsUnseen = false;
+    eventsScrollTop = body.scrollTop;
+    syncEventsJump(d);
+  }
+  function rememberEventsOpen() {
+    var d = eventsPanel();
+    if (d) eventsOpen = !!d.open;
+    var body = eventsBodyOf(d);
+    if (body) {
+      eventsFollow = eventsNearBottom(body);
+      eventsScrollTop = body.scrollTop;
+      eventsCount = eventsItemCount(body);
+      eventsLastSeq = eventsLastSeqOf(d);
+      eventsRunId = eventsRunIdOf(d);
+    }
+  }
+  function restoreEventsOpen() {
+    var d = eventsPanel();
+    if (!d) {
+      eventsOpen = false;
+      eventsUnseen = false;
+      return;
+    }
+    d.open = eventsOpen;
+    var body = eventsBodyOf(d);
+    if (!body || !eventsOpen) {
+      syncEventsJump(d);
+      return;
+    }
+    var n = eventsItemCount(body);
+    var lastSeq = eventsLastSeqOf(d);
+    var runId = eventsRunIdOf(d);
+    var follow = eventsFollow;
+    var saved = eventsScrollTop;
+    var grew = n > eventsCount;
+    // Active polls intentionally retain a fixed visible window. Sequence
+    // advancement is therefore the authoritative signal when old rows roll
+    // out and the DOM count stays constant.
+    var runChanged = !!(eventsRunId && runId && runId !== eventsRunId);
+    var advanced = runChanged ? lastSeq > 0 : lastSeq > eventsLastSeq;
+    if (follow) {
+      body.scrollTop = body.scrollHeight;
+      eventsUnseen = false;
+    } else {
+      body.scrollTop = saved;
+      if (grew || advanced) eventsUnseen = true;
+    }
+    eventsCount = n;
+    eventsLastSeq = runChanged ? lastSeq : Math.max(eventsLastSeq, lastSeq);
+    eventsRunId = runId || eventsRunId;
+    requestAnimationFrame(function () {
+      if (!body.isConnected) return;
+      if (follow) body.scrollTop = body.scrollHeight;
+      else body.scrollTop = saved;
+      eventsScrollTop = body.scrollTop;
+      syncEventsJump(d);
+    });
+    syncEventsJump(d);
+  }
+  document.body.addEventListener('toggle', function (e) {
+    if (!(e.target && e.target.isConnected && e.target.matches)) return;
+    if (e.target.matches('#turn-poll details.turn-details')) {
+      var userOpened = !eventsOpen && !!e.target.open;
+      eventsOpen = !!e.target.open;
+      if (userOpened && !eventsIgnoreToggle) scrollEventsToLatest(e.target);
+    }
+    if (e.target.matches('details.bubble-events') && e.target.open) {
+      scrollEventsToLatest(e.target);
+    }
+  }, true);
+  document.body.addEventListener('scroll', function (e) {
+    var body = e.target;
+    if (!body || !body.classList || !body.classList.contains('turn-details-body')) return;
+    var live = body.closest('#turn-poll');
+    if (!live) return;
+    eventsFollow = eventsNearBottom(body);
+    eventsScrollTop = body.scrollTop;
+    if (eventsFollow) {
+      eventsUnseen = false;
+      syncEventsJump(body.closest('details.turn-details'));
+    }
+  }, true);
+  function scrollBottom() {
+    msgs.scrollTop = msgs.scrollHeight;
+  }
+  // Scroll preservation (BL-040): follow the bottom only while the user is
+  // there. Reading an earlier answer must survive the 2s poll swaps; a reply
+  // that lands meanwhile lights the ↓ overlay instead of yanking the view.
+  var follow = true;
+  var prevHeight = 0;
+  function nearBottom() {
+    return msgs.scrollHeight - msgs.scrollTop - msgs.clientHeight < 80;
+  }
+  function showJump(show) {
+    document.getElementById('jump-latest').hidden = !show;
+  }
+  msgs.addEventListener('scroll', function () {
+    follow = nearBottom();
+    if (follow) showJump(false);
+  });
+  // Attachment chips (BL-036/055): merge files from both gallery and files
+  // inputs into one chip list.  Each chip knows which input to remove from.
+  function syncAttach(ev) {
+    var list = document.getElementById('attach-list');
+    list.innerHTML = '';
+    var all = pendingAttach.slice();
+    if (ev && ev.target === galleryInput && !all.length) {
+      showToast('Photos did not attach that shot. Use Files, or pick again from Recents in Files.');
+    }
+    list.hidden = !all.length;
+    all.forEach(function (entry, idx) {
+      var chip = document.createElement('span');
+      chip.className = 'attach-chip';
+      chip.textContent = entry.file.name;
+      var x = document.createElement('button');
+      x.type = 'button'; x.className = 'attach-remove'; x.textContent = '\u2715';
+      x.title = 'Remove attachment';
+      x.onclick = function () {
+        // Two-tap remove: first tap arms the chip, second confirms. An
+        // instant silent delete on a small phone target is too easy to
+        // fat-finger (the operator 2026-08-03). The arm self-cancels after 3s.
+        if (chip.dataset.armed !== '1') {
+          chip.dataset.armed = '1';
+          chip.classList.add('attach-chip-armed');
+          x.textContent = 'sure?';
+          setTimeout(function () {
+            if (chip.isConnected) {
+              chip.dataset.armed = '';
+              chip.classList.remove('attach-chip-armed');
+              x.textContent = '\u2715';
+            }
+          }, 3000);
+          return;
+        }
+        pendingAttach = pendingAttach.filter(function (e) { return e.file !== entry.file; });
+        restoreAttachInputs();
+        syncAttach();
+      };
+      chip.appendChild(x);
+      list.appendChild(chip);
+    });
+  }
+  function copyBubble(btn) {
+    var content = btn.closest('.bubble').querySelector('.bubble-content');
+    var clone = content.cloneNode(true);
+    clone.querySelectorAll('.code-block').forEach(function (block) {
+      var raw = block.getAttribute('data-copy-source');
+      if (raw) {
+        try { raw = JSON.parse(raw); } catch (e) {}
+        var pre = block.querySelector('pre');
+        if (pre) pre.textContent = raw;
+      }
+    });
+    clone.querySelectorAll('.code-block-bar, .btn-copy-block').forEach(function (el) {
+      el.remove();
+    });
+    // textContent / data-copy-source keep original newlines/indent; wrap is CSS-only.
+    copyText(clone.textContent || '').then(function () {
+      announceCopy(true, btn);
+    }).catch(function () {
+      announceCopy(false, btn);
+    });
+  }
+  // Keyboard-aware layout: pin the page to the visual viewport so the
+  // composer never hides behind the phone keyboard. Android resizes the
+  // layout viewport (interactive-widget); iOS only shrinks visualViewport,
+  // so we mirror its height into --vvh and keep the window unscrolled.
+  if (window.visualViewport) {
+    var fitViewport = function () {
+      document.documentElement.style.setProperty(
+        '--vvh', window.visualViewport.height + 'px');
+      window.scrollTo(0, 0);
+      if (follow) scrollBottom();
+    };
+    window.visualViewport.addEventListener('resize', fitViewport);
+    fitViewport();
+  }
+  document.body.addEventListener('htmx:beforeSwap', function (e) {
+    prevHeight = msgs.scrollHeight;
+    rememberEventsOpen();
+    eventsIgnoreToggle = true;
+    // Stamp open onto the incoming HTML so the panel does not flash closed
+    // for a frame between swap and afterSwap restore.
+    if (eventsOpen && e.detail && typeof e.detail.serverResponse === 'string' &&
+        e.detail.serverResponse.indexOf('data-turn-events') !== -1) {
+      e.detail.serverResponse = e.detail.serverResponse.replace(
+        '<details class="turn-details" data-turn-events>',
+        '<details class="turn-details" data-turn-events open>'
+      );
+    }
+  });
+  document.body.addEventListener('htmx:afterSwap', function (e) {
+    syncComposer();
+    rearmStopBubble();  // BL-096: re-apply armed state after poll swap
+    dedupeBubbles();  // D2: overlapping pollers can re-render the same row
+    restoreEventsOpen();
+    eventsIgnoreToggle = false;
+    // Completed-bubble Events load into .turn-details-body — open at latest.
+    if (e.detail && e.detail.target &&
+        e.detail.target.classList &&
+        e.detail.target.classList.contains('turn-details-body')) {
+      var completed = e.detail.target.closest('details.bubble-events');
+      if (completed && completed.open) scrollEventsToLatest(completed);
+    }
+    // SSE (BL-032): when the poll is gone the turn is over — close the stream.
+    if (!document.getElementById('turn-poll')) {
+      stopArmed = false;  // BL-096: turn ended — disarm
+      stopRequesting = false;
+      eventsOpen = false;
+      eventsUnseen = false;
+      eventsFollow = true;
+      if (typeof evtSource !== 'undefined' && evtSource) {
+        closeStream();
+      }
+    }
+    // Never touch the viewport for "load earlier" prepends.
+    if (!e.detail || !e.detail.target || e.detail.target.id === 'load-earlier') return;
+    // Transcript follow is independent of Events-internal scroll.
+    if (e.detail.target.classList &&
+        e.detail.target.classList.contains('turn-details-body')) return;
+    if (follow) {
+      scrollBottom();
+    } else if (msgs.scrollHeight > prevHeight) {
+      // Content actually grew (not just the poller re-swapping itself).
+      showJump(true);
+    }
+  });
+  restoreDraft();
+  syncComposer();
+  scrollBottom();
+  // ---- SSE streaming (BL-032) ----
+  // Warm sessions stream partial reply text via /c/{id}/stream. A live
+  // typing bubble shows the text as it arrives; the poll still delivers
+  // the final server-rendered bubble (markdown, code fences, etc.).
+  var evtSource = null;
+  var liveBubble = null;
+  var liveContent = null;
+  var liveText = '';
+  var CONV_ID = '{{ conv.id }}';
+  // C2: server-computed capability manifest for this surface × mode ×
+  // session. Optional controls default false; the live poll refines this
+  // per-run via data-caps on the working instrument.
+  var CAPS0 = {{ capabilities | tojson if capabilities is defined else '{}' }};
+  function currentCaps() {
+    var el = document.querySelector('#turn-poll .turn-instrument');
+    if (el && el.getAttribute('data-caps')) {
+      try { return JSON.parse(el.getAttribute('data-caps')); } catch (e) {}
+    }
+    return CAPS0 || {};
+  }
+  function openStream() {
+    if (evtSource) return;  // already connected
+    liveText = '';
+    evtSource = new EventSource('/c/' + CONV_ID + '/stream');
+    evtSource.addEventListener('chunk', function (e) {
+      var txt = '';
+      try { txt = JSON.parse(e.data); } catch (ex) { txt = e.data; }
+      if (!txt) return;
+      if (!liveBubble) createLiveBubble();
+      liveText += txt;
+      liveContent.textContent = liveText;
+      if (follow) scrollBottom();
+    });
+    evtSource.addEventListener('done', function () {
+      closeStream();
+    });
+    evtSource.onerror = function () {
+      // Connection lost — poll is the fallback. Remove the live bubble
+      // so the poll can render the final message cleanly.
+      closeStream();
+    };
+  }
+  function closeStream() {
+    if (evtSource) { evtSource.close(); evtSource = null; }
+    removeLiveBubble();
+  }
+  // D2: an overlapping poller (e.g. the previous turn's stale #turn-poll,
+  // still ticking on a lower after_id, firing after a new turn was already
+  // sent) can render a row the newer poller already rendered. Every bubble
+  // carries a stable data-msg-id (_bubble.html); after any swap, drop
+  // later duplicates so at most one on-screen copy of each message id
+  // survives, regardless of which poller delivered it.
+  function dedupeBubbles() {
+    if (!msgs) return;
+    var seen = {};
+    var nodes = msgs.querySelectorAll('.bubble[data-msg-id]');
+    for (var i = 0; i < nodes.length; i++) {
+      var id = nodes[i].getAttribute('data-msg-id');
+      if (!id) continue;
+      if (seen[id]) { nodes[i].remove(); } else { seen[id] = true; }
+    }
+  }
+  function createLiveBubble() {
+    removeLiveBubble();
+    liveBubble = document.createElement('div');
+    liveBubble.className = 'bubble bubble-agent bubble-streaming';
+    liveBubble.id = 'live-bubble';
+    liveContent = document.createElement('div');
+    liveContent.className = 'bubble-content';
+    liveBubble.appendChild(liveContent);
+    var poll = document.getElementById('turn-poll');
+    if (poll) {
+      poll.parentNode.insertBefore(liveBubble, poll);
+    } else {
+      msgs.appendChild(liveBubble);
+    }
+  }
+  function removeLiveBubble() {
+    if (liveBubble) { liveBubble.remove(); liveBubble = null; liveContent = null; }
+  }
+  // Open the stream when a turn starts (send accepted or page reload mid-turn).
+  document.body.addEventListener('composerSent', function () {
+    openStream();
+  });
+  // Page loaded mid-turn: open the stream immediately.
+  if (document.getElementById('turn-poll')) {
+    openStream();
+  }
+</script>
+{% endblock %}

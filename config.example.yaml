@@ -1,0 +1,87 @@
+# Copy to config.yaml. Start in mock mode; read SECURITY.md before live use.
+# Set an absolute cwd for each enabled live profile.
+agents:
+  - id: grok
+    label: Grok Build
+    kind: grok
+    enabled: true
+    cwd: ""
+    model: ""
+    permission_mode: default
+    instructions_file: ""
+    extra_args: []
+    warm: true
+    timeout: 0
+    idle_timeout: 180
+
+  - id: claude
+    label: Claude Code
+    kind: claude
+    enabled: true
+    cwd: ""
+    model: ""
+    permission_mode: default
+    extra_args: []
+    warm: true
+
+  - id: codex
+    label: Codex
+    kind: codex
+    enabled: false
+    cwd: ""
+    model: ""
+    permission_mode: default
+    extra_args: []
+    warm: true
+
+  - id: qoder
+    label: Qoder CLI
+    kind: qoder
+    enabled: false
+    cwd: ""
+    model: ""
+    permission_mode: dont_ask
+    extra_args: []
+    warm: true
+
+  - id: goose
+    label: Goose
+    kind: goose
+    enabled: false
+    cwd: ""
+    model: ""
+    permission_mode: default
+    extra_args: []
+    warm: true
+
+  - id: agy
+    label: Antigravity
+    kind: agy
+    enabled: false
+    cwd: ""
+    model: ""
+    permission_mode: default
+    extra_args: []
+    warm: false
+
+  - id: hermes
+    label: Hermes
+    kind: hermes
+    enabled: false
+    cwd: ""
+    model: ""
+    permission_mode: default
+    extra_args: []
+    warm: true
+
+workspace_roots: []
+actions: []
+jobs: []
+hq_enabled: false
+notify:
+  uplink: false
+  machine_id: ""
+paths:
+  data_dir: data
+loop_lag_dump: true
+loop_lag_threshold_s: 3

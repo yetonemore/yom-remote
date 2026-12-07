@@ -1,0 +1,12 @@
+{# Shared Events list for live working + completed bubbles. #}
+<ol class="turn-events">
+  {%- for ev in events %}
+  <li><span class="turn-ev-kind">{{ ev.kind }}</span> {{ ev.summary }}</li>
+  {%- else %}
+  <li class="turn-ev-empty">No structured milestones yet — surface may be opaque.</li>
+  {%- endfor %}
+</ol>
+{%- if tail and tail.lines %}
+<pre class="turn-tail" aria-label="sanitized native output">{{ tail.lines | join('\n') }}</pre>
+{%- if tail.truncated %}<div class="turn-tail-meta">truncated · dropped {{ tail.dropped }}</div>{%- endif %}
+{%- endif %}

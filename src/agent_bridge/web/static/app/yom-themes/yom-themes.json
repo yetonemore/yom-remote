@@ -1,0 +1,28 @@
+{
+ "bundle": "0f4839d653db0620dcf981127c3d8b6566205eb6a27060e007af2adb2a87b267",
+ "bundle_version": 1,
+ "engine": 1,
+ "files": {
+  "kit/app.css": "8576810b16ac534ef765d4a7292d1dc9b033334d7b101a984e2eab5540e39f54",
+  "kit/appearance.global.js": "813c959f42843debc13a4b37d5624d2e6f8f599855dc0f46afa79b29c6334c63",
+  "kit/appearance.js": "8ff689c46ee394e861d56d072f23a745cd32adb62c1d7859f5997c258b296b97",
+  "kit/boot.js": "b3965023dddfb59ea9c5a0941d857e41517c30e0e4ed128d90a25d53c466333c",
+  "kit/catalogue.css": "0ce3486e677f31732cf18b1ac9861a47dd37da2fff97a15eeea906ded60f1c77",
+  "kit/grain.png": "57186e670132b59792d0698def94c282e4a1094c5628b59dbd0072d478056116",
+  "kit/icons.svg": "5d9841a27d8def57b42c897916aa502dd2c18364139d279e33f977b4e9574e83",
+  "kit/schemes.css": "5f840a270c1aae1085f61a572e2d110ab3929a2da32019a1fcbf762de887d5ae",
+  "kit/yom-ds.css": "0104cc69365fe60a0e985dceac44a49d2c3c80984102d6746fc0375fb2c45ac5",
+  "themes/_fixtures/every-variant/LICENSE": "9ec3e004a60d7cbe14644984e69d4bc349112b263170fe61ec51844cceb9e326",
+  "themes/_fixtures/every-variant/README.md": "4ea70970ecc5ce1b93a731412f679112907679835bcbf8d7a1b4cf436f59d7d8",
+  "themes/_fixtures/every-variant/fonts/Fixture.woff2": "1dfebb3474e6d050ab016bd8440db57edc2ce6e6b238a81e1ae161ce7b53f692",
+  "themes/_fixtures/every-variant/fonts/FixtureMono.woff2": "7ef03eec13145dc44d5e0024de409544d01b1313d4f4b4ca006cfc0f8deba162",
+  "themes/_fixtures/every-variant/fonts/LICENSE": "5ee15f20e086da7dfbb7ba34ca51a235e39a039d6cfd48f33a7f8cd81379a5ee",
+  "themes/_fixtures/every-variant/icons.svg": "cc7b1354b3c2e4dfda77be8eb8124be550b6ad8fad8b1b4d334349b224debcde",
+  "themes/_fixtures/every-variant/preview.png": "fbd03063361a5580ae61cd5583bb6b23496c979397a3a0b8b15b653c1ab22ea1",
+  "themes/_fixtures/every-variant/theme.css": "7f193b8ff78fba2a113d97279f9e4ca0a7982aac0326884f147e8873f9ba0f89",
+  "themes/_fixtures/every-variant/theme.json": "9680fc2651bdcd2c654519ed0ce9ba5533ca8f9351f17be21bfaa005d3ae4774",
+  "themes/classic/README.md": "60480a435351493f10e89c1521b4f65cb4fe26e3dc8eab1c2069691faaec6c06",
+  "themes/classic/preview.png": "0e72af280c8bb0ccd371d78d1f0b0f14a4cfd4018f261c6c35865ddfac4faebe",
+  "themes/classic/theme.json": "3b414f21353340b650d4b93012f4a3d351b818824ccc2b6aff802855a6d59af2"
+ }
+}

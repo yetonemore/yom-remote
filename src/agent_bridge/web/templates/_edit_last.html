@@ -1,0 +1,27 @@
+<script>
+(function () {
+  // Pick the last .bubble-user explicitly: a last-of-type selector matches the
+  // last <div>, which after Stop is the stop notice row (pencil never showed).
+  var users = document.querySelectorAll('#messages .bubble-user');
+  var last = users.length ? users[users.length - 1] : null;
+  if (!last || last.querySelector('.btn-edit-prompt')) return;
+  var meta = last.querySelector('.bubble-meta');
+  if (!meta) return;
+  var btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'btn-copy btn-edit-prompt';
+  btn.title = 'Edit prompt';
+  btn.setAttribute('aria-label', 'Edit prompt');
+  btn.innerHTML = '<svg class="icon" width="14" height="14" aria-hidden="true"><use href="#icon-pencil"/></svg>';
+  var text = {{ edit_text | tojson }};
+  btn.addEventListener('click', function () {
+    var ta = document.getElementById('composer-text');
+    if (!ta) return;
+    ta.value = text;
+    ta.focus();
+    if (typeof autoGrow === 'function') autoGrow();
+    if (typeof saveDraft === 'function') saveDraft();
+  });
+  meta.appendChild(btn);
+})();
+</script>

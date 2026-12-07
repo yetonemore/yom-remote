@@ -1,0 +1,23 @@
+<dialog id="machines-modal" class="modal">
+  <div class="modal-head">
+    <h2>Machines</h2>
+    <button type="button" class="btn-icon btn-icon-dim" onclick="this.closest('dialog').close()"
+            title="Close" aria-label="Close">
+      <svg class="icon" width="16" height="16" aria-hidden="true"><use href="#icon-close"/></svg>
+    </button>
+  </div>
+  <div id="apk-machine-list" class="home-machines" hidden></div>
+  <p class="settings-hint text-dim" id="this-bridge-label">This bridge</p>
+  <div class="settings-row" id="this-bridge-row">
+    <span class="settings-machine">
+      {% set state_class = 'state-busy' if busy_turns else 'state-online' %}
+      {% set monitor_label = (machine.name if machine is defined else machine_name) ~ ' online' %}
+      {% with size=14 %}{% include "_monitor_icon.html" %}{% endwith %}
+      <span>{{ machine.name if machine is defined else machine_name }}</span>
+    </span>
+  </div>
+  <p class="settings-hint conn-route-detail" id="conn-route-detail" hidden></p>
+  <a class="btn-row" href="/">Chat list</a>
+  <a class="btn-row" href="/fleet">Fleet</a>
+  <p class="settings-hint text-dim">Add another bridge from Settings.</p>
+</dialog>

@@ -1,0 +1,30 @@
+<div class="bubble {% if m.role == 'system' and not m.content.startswith('error:') %}bubble-note{% else %}bubble-{{ m.role }}{% endif %}{% if m.role == 'system' and m.run_id %} bubble-with-events{% endif %}" data-msg-id="{{ m.id }}">
+  <div class="bubble-content">{{ m.content | bubble }}</div>
+  <div class="bubble-meta">{{ m.role }} · {{ m.created_at | reltime }}
+    {%- set um = m.usage_json | usage_meta %}
+    {%- if um %} · <span class="bubble-usage" title="context fullness · output tokens">{{ um }}</span>
+    {%- elif m.role == "agent" %} · <span class="bubble-usage-na" title="This agent did not report token usage for this turn">usage n/a</span>{% endif %}
+    {%- if m.role != "system" %}
+    <button type="button" class="btn-copy" title="Copy message"
+            onclick="copyBubble(this)">&#10697;</button>
+    {%- endif %}
+  </div>
+  {%- if m.run_id %}
+  <details class="turn-details bubble-events" data-completed-events>
+    <summary
+      hx-get="/c/{{ m.conversation_id }}/messages/{{ m.id }}/events"
+      hx-trigger="click once"
+      hx-target="next .turn-details-body"
+      hx-swap="innerHTML">
+      Events
+      <span class="turn-details-chevron" aria-hidden="true"></span>
+    </summary>
+    <div class="turn-details-body">
+      <p class="turn-ev-empty">Loading…</p>
+    </div>
+    <button type="button" class="events-jump" hidden
+            aria-label="Jump to newest events"
+            onclick="jumpEventsLatest(this)">&#8595;</button>
+  </details>
+  {%- endif %}
+</div>

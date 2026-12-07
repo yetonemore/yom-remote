@@ -1,0 +1,12 @@
+{# Reload + machines — inside Settings / chat menu, not the top bar. #}
+<div class="menu-icon-row session-tools" role="toolbar" aria-label="Session">
+  <button type="button" class="btn-icon" title="Reload" aria-label="Reload"
+          onclick="location.reload()">
+    <svg class="icon" width="16" height="16" aria-hidden="true"><use href="#icon-refresh"/></svg>
+  </button>
+  <button type="button" class="btn-icon" title="Machines" aria-label="Machines"
+          onclick="openModal('machines-modal')">
+    <svg class="icon" width="16" height="16" aria-hidden="true"><use href="#icon-machines"/></svg>
+  </button>
+</div>
+<hr class="session-tools-rule">

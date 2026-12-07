@@ -1,0 +1,874 @@
+{% extends "base.html" %}
+{% block title %}{{ product_name }}{% endblock %}
+{% block content %}
+<header class="app-header" role="banner">
+  {% if show_archived %}
+  <a href="/" class="btn-icon" title="Back" aria-label="Back">&#8592;</a>
+  <h1>Archived</h1>
+  <span class="header-actions"></span>
+  {% else %}
+  {# BL-101/155: compact identity — monitor carries live state; name stays
+     visible; redundant "· online" label is screen-reader only. #}
+  {% set state_class = 'state-busy' if busy_turns else 'state-online' %}
+  {% set monitor_label = machine.name ~ (' active' if busy_turns else ' online') %}
+  <button type="button" class="home-machine" title="Machines" aria-label="Machines"
+          aria-haspopup="dialog" onclick="openModal('machines-modal')">
+    {% with size=16 %}{% include "_monitor_icon.html" %}{% endwith %}
+    <span class="home-machine-name toolbar-label">{{ machine.name }}</span>
+    <span class="conn-route" data-conn-route hidden></span>
+    <span class="home-machine-caret" aria-hidden="true">▾</span>
+    <span class="home-machine-state visually-hidden" id="home-machine-state-text">{% if busy_turns %}active{% else %}online{% endif %}</span>
+  </button>
+  {% include "_header_tools.html" %}
+  {% endif %}
+</header>
+<div class="app-col">
+
+{# BL-140: other bridges live on the phone (localStorage), not in this
+   process. Home strip paints them so Add in Settings is not a dead end. #}
+{% if not show_archived %}
+<div class="home-machines" id="home-machines" aria-label="Machines">
+  <a href="/" class="machine-chip machine-chip-here" title="This bridge, {{ machine.name }}">
+    {% set state_class = 'state-busy' if busy_turns else 'state-online' %}
+    {% set monitor_label = machine.name ~ (' active' if busy_turns else ' online') %}
+    {% with size=14 %}{% include "_monitor_icon.html" %}{% endwith %}
+    <span class="machine-chip-label">{{ machine.name }}</span>
+    <span class="machine-chip-here-tag">here</span>
+  </a>
+  {# BL-140 slice 2: the fleet shell — one screen for up to five bridges. #}
+  <a href="/fleet" class="machine-chip" title="Fleet — all machines, one chat list">
+    <span class="machine-chip-label">Fleet</span>
+  </a>
+  {% if hq_enabled %}
+  <a href="/app/#hq" class="machine-chip machine-chip-hq" id="home-chip-hq" title="HQ">
+    {% set state_class = 'state-online' %}
+    {% set monitor_label = 'HQ online' %}
+    {% with size=14 %}{% include "_monitor_icon.html" %}{% endwith %}
+    <span class="machine-chip-label">HQ</span>
+  </a>
+  {% endif %}
+  {# Filled by renderHomeMachines() from localStorage #}
+</div>
+{# Surface chips filter chats on *this* machine only. #}
+<div class="machine-surfaces">
+  {% for s in machine.surfaces %}
+  {# Dot = run mode, from the same field the Settings badge reads (s.warm).
+     Colour is never the only cue: the word is in the title and aria-label. #}
+  {% set mode = 'warm' if s.warm else 'headless' %}
+  <a href="/?agent={{ s.id }}"
+     class="surface-chip {% if s.live %}surface-live{% else %}surface-off{% endif %}{% if selected_agent == s.id %} surface-selected{% endif %}"
+     title="{{ s.label }} — {{ mode }} · {% if s.live %}CLI ready{% else %}CLI not found{% endif %}">
+    <span class="dot dot-mode-{{ mode }}" role="img" aria-label="{{ mode }}"
+          title="{{ mode }}"></span>{{ s.label }}
+  </a>
+  {% endfor %}
+  {% if selected_agent %}
+  <a href="/" class="surface-chip surface-clear" title="Show all surfaces"><svg class="icon" width="12" height="12" aria-hidden="true"><use href="#icon-close"/></svg> all</a>
+  {% endif %}
+</div>
+{% endif %}
+
+{# BL-051: update banner — shown when a newer release is available. #}
+{% if update_available %}
+<div class="update-banner">
+  <span>Update available: v{{ update_available }}</span>
+  <button type="button" class="btn-chip" onclick="runAction('update')">Update now</button>
+</div>
+{% endif %}
+
+{# BL-078: live search — typing swaps #chat-list-region via
+   GET /search/chats, which renders the same _chat_list.html fragment, so
+   a typed filter and a full page load can never drift apart. #}
+{% if not show_archived %}
+<div class="home-search" role="search">
+  {# Always present: hx-include errors on every keystroke when the node is
+     missing. Empty value is "no surface filter" (search_chats treats "" as none). #}
+  <input type="hidden" id="home-search-agent" name="agent" value="{{ selected_agent or '' }}">
+  <svg class="home-search-icon" viewBox="0 0 16 16" width="15" height="15"
+       aria-hidden="true" fill="none" stroke="currentColor"
+       stroke-width="1.8" stroke-linecap="round">
+    <circle cx="7" cy="7" r="4.6"/><path d="m10.4 10.4 3.1 3.1"/>
+  </svg>
+  <input type="search" id="home-search-input" name="q" value="{{ search_q or '' }}"
+         placeholder="Search chats" enterkeyhint="search"
+         autocomplete="off" aria-label="Search chats"
+         hx-get="/search/chats" hx-trigger="input changed delay:250ms, search"
+         hx-target="#chat-list-region" hx-swap="innerHTML"
+         hx-include="#home-search-agent">
+  <button type="button" class="home-search-clear" title="Clear search"
+          aria-label="Clear search"
+          onclick="var i=document.getElementById('home-search-input');i.value='';i.dispatchEvent(new Event('input'));i.focus();"><svg class="icon" width="14" height="14" aria-hidden="true"><use href="#icon-close"/></svg></button>
+</div>
+{% endif %}
+
+{# List + row menus render from one shared fragment — full page loads and
+   live-search swaps stay identical. #}
+<div id="chat-list-region">
+  {% include "_chat_list.html" %}
+</div>
+
+{% if not show_archived and archived_count %}
+<a class="archive-link" href="/?archived=1">Archived ({{ archived_count }}) &#9656;</a>
+{% endif %}
+
+{# BL-104: floating action button — bottom-right, home only.
+   Respects safe-area-inset-bottom; list padding keeps the last row visible. #}
+{% if not show_archived %}
+<button type="button" class="fab-new-chat" title="New chat" aria-label="New chat"
+        onclick="openModal('new-chat-modal')">
+  <svg viewBox="0 0 16 16" width="22" height="22" aria-hidden="true"
+       fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+    <path d="M8 3v10M3 8h10"/>
+  </svg>
+</button>
+{% endif %}
+</div>{# /.app-col #}
+
+<dialog id="new-chat-modal" class="modal">
+  <div class="modal-head">
+    <h2>New chat</h2>
+    <button type="button" class="btn-icon btn-icon-dim" onclick="this.closest('dialog').close()"><svg class="icon" width="16" height="16" aria-hidden="true"><use href="#icon-close"/></svg></button>
+  </div>
+  {# BL-113 + BL-103 route (a): Qoder-style quiet selector rows. Additive —
+     existing per-surface start rows and machine sessions stay below. #}
+  {% set dna = default_new_agent %}
+  <div class="new-chat-selectors">
+    <button type="button" class="selector-row" id="surface-selector-btn"
+            aria-expanded="false" aria-controls="surface-picker"
+            onclick="toggleNewChatPicker('surface')">
+      {% set state_class = 'state-online' %}
+      {% with size=16 %}{% include "_monitor_icon.html" %}{% endwith %}
+      <span class="selector-row-label" id="surface-selector-label">
+        {{ dna.picker_label if dna else 'Select surface' }}
+      </span>
+      <span class="selector-chevrons" aria-hidden="true">⌃<br>⌄</span>
+    </button>
+    <button type="button" class="selector-row" id="folder-selector-btn"
+            aria-expanded="false" aria-controls="folder-picker"
+            onclick="toggleNewChatPicker('folder')">
+      <svg class="icon" width="16" height="16" aria-hidden="true"><use href="#icon-folder"/></svg>
+      <span class="selector-row-label" id="folder-selector-label">
+        {% if dna and dna.profile.cwd %}
+          {{ dna.profile.cwd.replace('\\', '/').split('/')[-1] }}
+        {% elif folder_options %}
+          {{ folder_options[0].name }}
+        {% else %}
+          Default folder
+        {% endif %}
+      </span>
+      <span class="selector-chevrons" aria-hidden="true">⌃<br>⌄</span>
+    </button>
+  </div>
+  <div id="surface-picker" class="selector-panel" hidden>
+    {% for item in agents %}
+    <button type="button" class="selector-option"
+            data-agent-id="{{ item.profile.id }}"
+            data-agent-label="{{ item.picker_label }}"
+            data-agent-cwd="{{ item.profile.cwd or '' }}"
+            data-available="{{ 1 if item.available else 0 }}"
+            onclick="pickSurface(this)"
+            {% if not item.available %}disabled{% endif %}>
+      <span class="selector-option-check" aria-hidden="true">
+        {% if dna and item.profile.id == dna.profile.id %}✓{% endif %}
+      </span>
+      <span>{{ item.picker_label }}</span>
+      {% if not item.available %}
+      <span class="selector-option-meta">CLI missing</span>
+      {% elif item.warm %}
+      <span class="selector-option-meta">warm</span>
+      {% else %}
+      <span class="selector-option-meta">headless</span>
+      {% endif %}
+    </button>
+    {% endfor %}
+  </div>
+  <div id="folder-picker" class="selector-panel" hidden>
+    {% for f in folder_options %}
+    <button type="button" class="selector-option"
+            data-folder-path="{{ f.path }}"
+            data-folder-name="{{ f.name }}"
+            onclick="pickFolder(this)">
+      <span class="selector-option-check" aria-hidden="true">
+        {% if dna and dna.profile.cwd and f.path == dna.profile.cwd %}✓{% elif not dna and loop.first %}✓{% endif %}
+      </span>
+      <svg class="icon" width="14" height="14" aria-hidden="true"><use href="#icon-folder"/></svg>
+      <span>{{ f.name }}</span>
+      <span class="selector-option-meta" title="{{ f.path }}">{{ f.hint }}</span>
+    </button>
+    {% else %}
+    <div class="text-dim" style="padding:12px">No folders configured — set agent cwd / workspace_roots.</div>
+    {% endfor %}
+  </div>
+  <form method="post" action="/new" id="new-chat-selected-form" class="inline-form">
+    <input type="hidden" name="agent_id" id="new-chat-agent-id"
+           value="{{ dna.profile.id if dna else '' }}">
+    <input type="hidden" name="cwd" id="new-chat-cwd"
+           value="{{ dna.profile.cwd if dna else '' }}">
+    <button type="submit" class="new-chat-start-primary" id="new-chat-start-btn"
+            {% if not dna %}disabled{% endif %}>
+      Start chat
+    </button>
+  </form>
+  <div class="new-chat-divider">or pick a surface directly</div>
+  {% for item in agents %}
+  <div class="modal-agent">
+    <form method="post" action="/new" class="inline-form modal-agent-start">
+      <input type="hidden" name="agent_id" value="{{ item.profile.id }}">
+      <button type="submit" class="btn-row" {% if not item.available %}disabled{% endif %}>
+        {{ item.picker_label }}
+        {% if not item.available %}<span class="text-dim">CLI not found</span>{% endif %}
+      </button>
+    </form>
+    {% if item.available %}
+    {# BL-103: path still shown under each surface for glanceability. #}
+    {% if item.profile.cwd %}
+    <div class="modal-agent-cwd">
+      <svg class="icon" width="12" height="12" aria-hidden="true"><use href="#icon-folder"/></svg>
+      <span>{{ item.profile.cwd }}</span>
+    </div>
+    {% endif %}
+    <button type="button" class="btn-chip"
+            hx-get="/agents/{{ item.profile.id }}/sessions"
+            hx-target="#sessions-{{ item.profile.id }}" hx-swap="innerHTML"
+            onclick="this.setAttribute('disabled','')">
+      machine sessions &#9656;
+    </button>
+    <div id="sessions-{{ item.profile.id }}" class="sessions-slot"></div>
+    {% endif %}
+  </div>
+  {% else %}
+  <div class="error">No agents configured. See config.example.yaml.</div>
+  {% endfor %}
+</dialog>
+
+<dialog id="settings-modal" class="modal">
+  <div class="modal-head">
+    <h2>Settings</h2>
+    <button type="button" class="btn-icon btn-icon-dim" onclick="this.closest('dialog').close()"><svg class="icon" width="16" height="16" aria-hidden="true"><use href="#icon-close"/></svg></button>
+  </div>
+  {# Identity once: product + build in the brand line; machine row below
+     carries the live monitor. Do not repeat name/online/version. #}
+  <div class="settings-brand">
+    <div>{{ product_name }} {{ version }}</div>
+    <div class="text-dim" id="settings-build">server {{ build_sha }}</div>
+    <div class="text-dim" id="settings-wrapper" hidden></div>
+  </div>
+  <div class="settings-row">
+    <span>Machine</span>
+    <span class="settings-machine">
+      {% set state_class = 'state-busy' if busy_turns else 'state-online' %}
+      {% set monitor_label = machine.name ~ (' active' if busy_turns else ' online') %}
+      {% with size=14 %}{% include "_monitor_icon.html" %}{% endwith %}
+      <span id="settings-machine-label">{{ machine.name }}</span>
+    </span>
+  </div>
+  {% include "_session_tools.html" %}
+  {# BL-117: nickname editable on the phone (data/settings.json), not only .env. #}
+  <div class="settings-section">This machine</div>
+  <p class="settings-hint text-dim">Nickname shown in the header. Host name stays {{ hostname }}.</p>
+  <form id="machine-name-form" class="settings-edit-row" onsubmit="return saveMachineName(event)">
+    <input type="text" id="machine-name-input" name="name" maxlength="40"
+           value="{{ machine.name }}" autocomplete="off"
+           aria-label="Machine nickname" placeholder="e.g. Workstation">
+    <button type="submit" class="btn-chip">Save</button>
+  </form>
+  <div id="machine-name-result" class="action-result" hidden></div>
+  {# Multi-bridge phone shell (BL-140 slice 1): this device only, local list
+     of other bridge URLs — not a fake server-side fleet (AB-D44). #}
+  <div class="settings-section">Other bridges</div>
+  <p class="settings-hint text-dim">Open another machine’s bridge in a new tab. Stored only on this phone — not uploaded to this server. For one unified chat list across machines, use the <a href="/fleet">Fleet shell</a>.</p>
+  <form id="other-bridge-form" class="settings-edit-row" onsubmit="return addOtherBridge(event)">
+    <input type="text" id="other-bridge-label" maxlength="40" placeholder="Label (e.g. Laptop)"
+           autocomplete="off" aria-label="Other bridge label">
+    <input type="url" id="other-bridge-url" placeholder="https://… or http://100.x.x.x:8765"
+           autocomplete="off" aria-label="Other bridge URL" required>
+    <button type="submit" class="btn-chip">Add</button>
+  </form>
+  <ul id="other-bridges-list" class="other-bridges-list"></ul>
+  {# Provider mode row dropped (clutter); mock is the exception worth flagging,
+     so it only appears when NOT live — replies would be canned otherwise. #}
+  {% if mode != 'live' %}
+  <div class="settings-row">
+    <span>Mode</span>
+    <span class="badge badge-setup">{{ mode }} — canned replies</span>
+  </div>
+  {% endif %}
+  {% for item in agents %}
+  <div class="settings-row">
+    <span>{{ item.profile.label }}</span>
+    {% if not item.available %}
+    <span class="badge badge-setup">missing</span>
+    {% elif item.warm %}
+    <span class="badge badge-active">warm</span>
+    {% else %}
+    <span class="badge badge-headless">headless</span>
+    {% endif %}
+  </div>
+  {% endfor %}
+  {# BL-102: Workspace files — text row, no folder glyph (glyph reserved for
+     the New-chat workspace picker). Route and guards untouched. #}
+  <a class="btn-row" href="/files">Workspace files</a>
+  <a class="btn-row" href="/hq/kanban">Hermes kanban</a>
+  {% include "_prefs.html" %}
+  {# BL-050: predefined actions (Red Lines v2, AB-D28a) — moved off the
+     header into Settings; two-step inline confirm, no browser confirm()
+     and no lightning-bolt screen (the operator 2026-08-03). #}
+  <div class="settings-section">Maintenance</div>
+  {% if actions %}
+  {% for a in actions %}
+  <div class="action-row">
+    <div class="action-info">
+      <span class="action-label">
+        {%- if 'restart' in a.id %}<svg class="icon action-glyph" width="14" height="14" aria-hidden="true"><use href="#icon-refresh"/></svg> {% endif -%}
+        {{ a.label }}
+      </span>
+      {% if a.description %}<span class="action-desc">{{ a.description }}</span>{% endif %}
+    </div>
+    <button type="button" class="btn-chip" data-action-run="{{ a.id }}"
+            onclick='armAction(this, {{ a.id | tojson }}, {{ (a.confirm_text or ("Run " ~ a.label ~ "?")) | tojson }}, {{ action_tokens.get(a.id, "") | tojson }})'>Run</button>
+  </div>
+  <div class="confirm-row{% if 'restart' in a.id %} confirm-row-warn{% endif %}" id="action-confirm-{{ a.id }}" hidden>
+    <span class="confirm-text"></span>
+    <div class="confirm-actions">
+      {# Restart is a medium warning (yellow). Delete stays red. #}
+      <button type="button" class="btn-chip {% if 'restart' in a.id %}btn-chip-warn{% else %}btn-chip-danger{% endif %}"
+              onclick="runConfirmedAction('{{ a.id }}')">Yes, do it</button>
+      <button type="button" class="btn-chip"
+              onclick="disarmAction('{{ a.id }}')">Cancel</button>
+    </div>
+  </div>
+  {% endfor %}
+  <div id="action-result" class="action-result" hidden></div>
+  {% else %}
+  <p class="settings-hint text-dim" id="maintenance-empty">
+    No maintenance actions are available on this bridge. Host commands appear
+    only when they have been set up for this machine.
+  </p>
+  {% endif %}
+  {# Long jobs: detached templates (not a chat turn). Hours-scale work. #}
+  {% if job_templates %}
+  <div class="settings-section">Long jobs</div>
+  <p class="settings-hint text-dim">Runs in the background. Chat stays free. Fixed commands only — no free shell.</p>
+  {% for t in job_templates %}
+  <div class="action-row">
+    <div class="action-info">
+      <span class="action-label">{{ t.label }}</span>
+      {% if t.description %}<span class="action-desc">{{ t.description }}</span>{% endif %}
+    </div>
+    <button type="button" class="btn-chip" id="job-start-{{ t.id }}"
+            onclick="armJobStart(this, {{ t.id | tojson }}, {{ t.label | tojson }})">Start</button>
+  </div>
+  <div class="confirm-row" id="job-confirm-{{ t.id }}" hidden>
+    <span class="confirm-text">Start “{{ t.label }}” as a background job?</span>
+    <div class="confirm-actions">
+      <button type="button" class="btn-chip" onclick="startJob({{ t.id | tojson }})">Yes, start</button>
+      <button type="button" class="btn-chip" onclick="disarmJobStart({{ t.id | tojson }})">Cancel</button>
+    </div>
+  </div>
+  {% endfor %}
+  <div class="jobs-list-head">
+    <span class="text-dim" style="font-weight:600;font-size:0.8rem">Recent</span>
+    <button type="button" class="btn-chip" onclick="refreshJobs()">Refresh</button>
+  </div>
+  <div id="jobs-list" class="jobs-list"></div>
+  <div id="job-result" class="action-result" hidden></div>
+  {% endif %}
+  {# Version moved to the modal head (BL-101) — no duplicate here. #}
+</dialog>
+{% include "_machines_modal.html" %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+// BL-113 / BL-103: New chat surface + folder pickers (route a).
+function toggleNewChatPicker(which) {
+  var surface = document.getElementById('surface-picker');
+  var folder = document.getElementById('folder-picker');
+  var sBtn = document.getElementById('surface-selector-btn');
+  var fBtn = document.getElementById('folder-selector-btn');
+  if (!surface || !folder) return;
+  var openSurface = which === 'surface' && surface.hidden;
+  var openFolder = which === 'folder' && folder.hidden;
+  surface.hidden = !openSurface;
+  folder.hidden = !openFolder;
+  if (sBtn) sBtn.setAttribute('aria-expanded', openSurface ? 'true' : 'false');
+  if (fBtn) fBtn.setAttribute('aria-expanded', openFolder ? 'true' : 'false');
+}
+function _folderLeaf(path) {
+  if (!path) return 'Default folder';
+  var parts = path.replace(/\\/g, '/').split('/');
+  return parts[parts.length - 1] || path;
+}
+function pickSurface(btn) {
+  if (!btn || btn.disabled) return;
+  var id = btn.getAttribute('data-agent-id') || '';
+  var label = btn.getAttribute('data-agent-label') || id;
+  var cwd = btn.getAttribute('data-agent-cwd') || '';
+  var idInput = document.getElementById('new-chat-agent-id');
+  var cwdInput = document.getElementById('new-chat-cwd');
+  var labelEl = document.getElementById('surface-selector-label');
+  var folderLabel = document.getElementById('folder-selector-label');
+  var startBtn = document.getElementById('new-chat-start-btn');
+  if (idInput) idInput.value = id;
+  if (cwdInput) cwdInput.value = cwd;
+  if (labelEl) labelEl.textContent = label;
+  if (folderLabel && cwd) folderLabel.textContent = _folderLeaf(cwd);
+  if (startBtn) startBtn.disabled = !id;
+  document.querySelectorAll('#surface-picker .selector-option').forEach(function (o) {
+    var check = o.querySelector('.selector-option-check');
+    if (check) check.textContent = (o === btn) ? '\u2713' : '';
+  });
+  // Keep folder checkmarks in step with the surface default cwd when possible.
+  if (cwd) {
+    document.querySelectorAll('#folder-picker .selector-option').forEach(function (o) {
+      var check = o.querySelector('.selector-option-check');
+      if (check) {
+        check.textContent =
+          (o.getAttribute('data-folder-path') === cwd) ? '\u2713' : '';
+      }
+    });
+  }
+  toggleNewChatPicker(null); // close both
+}
+function pickFolder(btn) {
+  if (!btn) return;
+  var path = btn.getAttribute('data-folder-path') || '';
+  var name = btn.getAttribute('data-folder-name') || _folderLeaf(path);
+  var cwdInput = document.getElementById('new-chat-cwd');
+  var folderLabel = document.getElementById('folder-selector-label');
+  if (cwdInput) cwdInput.value = path;
+  if (folderLabel) folderLabel.textContent = name;
+  document.querySelectorAll('#folder-picker .selector-option').forEach(function (o) {
+    var check = o.querySelector('.selector-option-check');
+    if (check) check.textContent = (o === btn) ? '\u2713' : '';
+  });
+  toggleNewChatPicker(null);
+}
+// GUI-recovery: the surface-filtered "New chat" strip on home must open the
+// SAME modal as the + FAB, with the filtered surface prefilled — never POST
+// /new directly (that skipped the workspace picker + machine-session rows).
+// pickSurface() sets the hidden agent/cwd inputs, labels and checkmarks, so
+// workspace and native-session choices stay exactly as the FAB path leaves them.
+function openNewChatFor(agentId) {
+  openModal('new-chat-modal');
+  var opt = document.querySelector(
+    '#surface-picker .selector-option[data-agent-id="' + agentId + '"]');
+  if (opt && !opt.disabled) {
+    pickSurface(opt);
+  }
+}
+// BL-067: turns in flight at page load — a restart confirm must say so.
+var BUSY_TURNS = {{ busy_turns | default(0) }};
+// Two-step action confirm, inline in the settings modal (the operator 2026-08-03).
+function armAction(btn, id, msg, token) {
+  if (BUSY_TURNS > 0) {
+    msg += '\n\n\u26a0 ' + BUSY_TURNS +
+      ' turn(s) in flight \u2014 they will end with a Retry note.';
+  }
+  var row = document.getElementById('action-confirm-' + id);
+  row.querySelector('.confirm-text').textContent = msg;
+  row.dataset.token = token;
+  btn.hidden = true;
+  row.hidden = false;
+}
+function disarmAction(id) {
+  var row = document.getElementById('action-confirm-' + id);
+  row.hidden = true;
+  document.querySelector('[data-action-run="' + id + '"]').hidden = false;
+}
+async function runConfirmedAction(id) {
+  var row = document.getElementById('action-confirm-' + id);
+  var token = row.dataset.token || '';
+  disarmAction(id);
+  var el = document.getElementById('action-result');
+  el.hidden = false;
+  el.textContent = 'Running\u2026';
+  el.className = 'action-result';
+  try {
+    // Tokens live in the bridge's memory: a page rendered before the last
+    // bridge restart holds a dead one ("confirm_token required"). Fetch a
+    // fresh single-use token right before running; the confirm tap above is
+    // still the human gate (P1-6, owner report 2026-10-11).
+    try {
+      const lr = await fetch('/api/actions', {cache: 'no-store'});
+      if (lr.ok) {
+        const list = await lr.json();
+        const hit = list.find(function (a) { return a.id === id; });
+        if (hit && hit.confirm_token) token = hit.confirm_token;
+      }
+    } catch (e) { /* fall back to the page's token */ }
+    // P1-6: pass confirm_token as query param (required server-side)
+    const r = await fetch('/api/actions/' + id + '/run?confirm_token=' + encodeURIComponent(token), {method: 'POST'});
+    const data = await r.json();
+    if (data.ok) {
+      el.textContent = '\u2713 ' + (data.output || 'Done');
+      el.className = 'action-result action-ok';
+    } else {
+      el.textContent = '\u2717 ' + (data.output || yomPlain(r.status, data, 'action', 'Could not run that.'));
+      el.className = 'action-result action-err';
+    }
+  } catch (e) {
+    el.textContent = '\u2717 ' + yomPlain(0, null, 'action', 'Could not run that.');
+    el.className = 'action-result action-err';
+  }
+}
+// ---- Long jobs (detached; not a chat turn) ----
+function armJobStart(btn, id, label) {
+  var row = document.getElementById('job-confirm-' + id);
+  if (!row) return;
+  btn.hidden = true;
+  row.hidden = false;
+}
+function disarmJobStart(id) {
+  var row = document.getElementById('job-confirm-' + id);
+  if (row) row.hidden = true;
+  var btn = document.getElementById('job-start-' + id);
+  if (btn) btn.hidden = false;
+}
+function _jobResult(msg, ok) {
+  var el = document.getElementById('job-result');
+  if (!el) return;
+  el.hidden = false;
+  el.textContent = msg;
+  el.className = 'action-result ' + (ok ? 'action-ok' : 'action-err');
+}
+async function startJob(templateId) {
+  disarmJobStart(templateId);
+  _jobResult('Starting\u2026', true);
+  try {
+    var r = await fetch('/api/v1/jobs', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({template_id: templateId})
+    });
+    var data = await r.json();
+    if (!r.ok) {
+      _jobResult('\u2717 ' + yomPlain(r.status, data, 'action', 'Could not start that.'), false);
+      return;
+    }
+    _jobResult('\u2713 Started ' + (data.title || data.id), true);
+    await refreshJobs();
+  } catch (e) {
+    _jobResult('\u2717 ' + yomPlain(0, null, 'action', 'Could not start that.'), false);
+  }
+}
+async function cancelJob(jobId) {
+  try {
+    var r = await fetch('/api/v1/jobs/' + encodeURIComponent(jobId) + '/cancel', {
+      method: 'POST'
+    });
+    if (!r.ok) {
+      var data = await r.json().catch(function () { return {}; });
+      _jobResult('\u2717 ' + yomPlain(r.status, data, 'action', 'Could not stop that.'), false);
+      return;
+    }
+    _jobResult('Stopped ' + jobId.slice(0, 8) + '\u2026', true);
+    await refreshJobs();
+  } catch (e) {
+    _jobResult('\u2717 ' + yomPlain(0, null, 'action', 'Could not stop that.'), false);
+  }
+}
+// Remember last known status so we can announce when a job finishes.
+var _jobStatusSnap = {};
+function _statusLabel(s) {
+  if (s === 'running') return 'Running';
+  if (s === 'queued') return 'Queued';
+  if (s === 'succeeded') return 'Done';
+  if (s === 'failed') return 'Failed';
+  if (s === 'cancelled') return 'Stopped';
+  if (s === 'stalled') return 'Stalled';
+  return s || '?';
+}
+function _statusClass(s) {
+  if (s === 'running' || s === 'queued') return 'job-st-run';
+  if (s === 'succeeded') return 'job-st-ok';
+  if (s === 'failed' || s === 'stalled') return 'job-st-err';
+  return 'job-st-dim';
+}
+function _announceJobTransitions(jobs) {
+  if (!jobs) return;
+  jobs.forEach(function (j) {
+    var prev = _jobStatusSnap[j.id];
+    var cur = j.status;
+    if (prev && prev !== cur) {
+      if (cur === 'succeeded') {
+        _jobResult(
+          '\u2713 ' + (j.title || j.id) + ' finished' +
+          (j.progress ? ' \u2014 ' + j.progress.slice(0, 120) : ''),
+          true
+        );
+      } else if (cur === 'failed' || cur === 'stalled') {
+        _jobResult(
+          '\u2717 ' + (j.title || j.id) + ' ' + cur +
+          (j.error ? ' \u2014 ' + j.error.slice(0, 160) : ''),
+          false
+        );
+      } else if (cur === 'cancelled') {
+        _jobResult('Stopped ' + (j.title || j.id), true);
+      }
+    }
+    _jobStatusSnap[j.id] = cur;
+  });
+}
+function _renderJobs(jobs) {
+  var list = document.getElementById('jobs-list');
+  if (!list) return;
+  if (!jobs || !jobs.length) {
+    list.innerHTML = '<div class="text-dim jobs-empty">No jobs yet.</div>';
+    return;
+  }
+  list.innerHTML = jobs.map(function (j) {
+    var stop = (j.status === 'queued' || j.status === 'running')
+      ? '<button type="button" class="btn-chip btn-chip-danger" onclick="cancelJob(' +
+        JSON.stringify(j.id) + ')">Stop</button>'
+      : '';
+    return '<div class="job-row" data-job-id="' + j.id + '">' +
+      '<div class="action-info">' +
+      '<span class="action-label"></span>' +
+      '<span class="job-status-line">' +
+      '<span class="job-badge"></span>' +
+      '<span class="action-desc"></span></span>' +
+      '<span class="job-error" hidden></span>' +
+      '</div>' + stop + '</div>';
+  }).join('');
+  // Fill text safely (no HTML inject from job titles/progress/errors)
+  var rows = list.querySelectorAll('.job-row');
+  jobs.forEach(function (j, i) {
+    if (!rows[i]) return;
+    var lab = rows[i].querySelector('.action-label');
+    var badge = rows[i].querySelector('.job-badge');
+    var desc = rows[i].querySelector('.action-desc');
+    var err = rows[i].querySelector('.job-error');
+    if (lab) lab.textContent = j.title || j.id;
+    if (badge) {
+      badge.textContent = _statusLabel(j.status);
+      badge.className = 'job-badge ' + _statusClass(j.status);
+    }
+    if (desc) {
+      var p = (j.progress || '').slice(0, 100);
+      // Don't repeat the status word in the progress line when we have a badge.
+      desc.textContent = p || '';
+      desc.hidden = !p;
+    }
+    if (err) {
+      if (j.error && (j.status === 'failed' || j.status === 'stalled')) {
+        err.hidden = false;
+        err.textContent = (window.yomIsRawCode && yomIsRawCode(j.error))
+          ? yomPlain(400, { error: j.error }, 'read', 'Something went wrong.')
+          : j.error.slice(0, 200);
+      } else {
+        err.hidden = true;
+        err.textContent = '';
+      }
+    }
+  });
+}
+async function refreshJobs() {
+  try {
+    var r = await fetch('/api/v1/jobs?limit=15');
+    if (!r.ok) return;
+    var jobs = await r.json();
+    _announceJobTransitions(jobs);
+    _renderJobs(jobs);
+  } catch (e) { /* offline — leave list */ }
+}
+// While Settings is open, refresh the job list every 3s so status moves
+// without tapping Refresh (long jobs are detached from chat turns).
+var _jobsPollTimer = 0;
+function onSettingsOpened() {
+  renderOtherBridges();
+  if (!document.getElementById('jobs-list')) return;
+  refreshJobs();
+  if (_jobsPollTimer) clearInterval(_jobsPollTimer);
+  _jobsPollTimer = setInterval(function () {
+    var dlg = document.getElementById('settings-modal');
+    if (!dlg || !dlg.open) {
+      onSettingsClosed();
+      return;
+    }
+    refreshJobs();
+  }, 3000);
+}
+function onSettingsClosed() {
+  if (_jobsPollTimer) {
+    clearInterval(_jobsPollTimer);
+    _jobsPollTimer = 0;
+  }
+}
+// Close button in modal head also stops the poll.
+document.addEventListener('DOMContentLoaded', function () {
+  var dlg = document.getElementById('settings-modal');
+  if (dlg) {
+    dlg.addEventListener('close', onSettingsClosed);
+  }
+  renderOtherBridges(); // settings list + home machine chips
+});
+
+// BL-117: save nickname to this host (settings.json).
+async function saveMachineName(ev) {
+  ev.preventDefault();
+  var input = document.getElementById('machine-name-input');
+  var result = document.getElementById('machine-name-result');
+  if (!input) return false;
+  var fd = new FormData();
+  fd.append('name', input.value || '');
+  try {
+    var r = await fetch('/settings/machine-name', { method: 'POST', body: fd });
+    var data = await r.json().catch(function () { return {}; });
+    if (!r.ok || !data.ok) {
+      if (result) {
+        result.hidden = false;
+        result.className = 'action-result action-err';
+        result.textContent = yomPlain(r.status, data, 'save', 'Could not save.');
+      }
+      return false;
+    }
+    var name = data.machine_name || input.value;
+    var lab = document.getElementById('settings-machine-label');
+    if (lab) lab.textContent = name;
+    var home = document.querySelector('.home-machine');
+    if (home) {
+      // Keep icon + state text; replace only the text node after the SVG.
+      var nodes = home.childNodes;
+      for (var i = 0; i < nodes.length; i++) {
+        if (nodes[i].nodeType === 3 && nodes[i].textContent.trim()) {
+          nodes[i].textContent = ' ' + name + ' ';
+          break;
+        }
+      }
+    }
+    if (result) {
+      result.hidden = false;
+      result.className = 'action-result';
+      result.textContent = 'Saved as ' + name;
+    }
+  } catch (e) {
+    if (result) {
+      result.hidden = false;
+      result.className = 'action-result action-err';
+      result.textContent = 'Network error — try again';
+    }
+  }
+  return false;
+}
+
+// BL-140 slice 1: other bridges — phone-local only (localStorage).
+var OTHER_BRIDGES_KEY = 'bridge-other-hosts';
+function loadOtherBridges() {
+  try {
+    var raw = localStorage.getItem(OTHER_BRIDGES_KEY);
+    var list = raw ? JSON.parse(raw) : [];
+    return Array.isArray(list) ? list : [];
+  } catch (e) { return []; }
+}
+function saveOtherBridges(list) {
+  localStorage.setItem(OTHER_BRIDGES_KEY, JSON.stringify(list.slice(0, 20)));
+}
+function renderOtherBridges() {
+  var ul = document.getElementById('other-bridges-list');
+  var list = loadOtherBridges();
+  if (ul) {
+    ul.innerHTML = '';
+    list.forEach(function (item, idx) {
+      var li = document.createElement('li');
+      li.className = 'other-bridge-row';
+      var a = document.createElement('a');
+      a.href = item.url;
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+      a.textContent = (item.label || item.url);
+      a.className = 'other-bridge-link';
+      var rm = document.createElement('button');
+      rm.type = 'button';
+      rm.className = 'btn-chip';
+      rm.textContent = 'Remove';
+      rm.onclick = function () {
+        var next = loadOtherBridges();
+        next.splice(idx, 1);
+        saveOtherBridges(next);
+        renderOtherBridges();
+      };
+      li.appendChild(a);
+      li.appendChild(rm);
+      ul.appendChild(li);
+    });
+  }
+  renderHomeMachines();
+}
+/** Home strip: this machine + phone-saved other bridges (BL-140). */
+function renderHomeMachines() {
+  var host = document.getElementById('home-machines');
+  if (!host) return;
+  if (typeof fillApkMachines === 'function' && fillApkMachines()) return;
+  // Keep the first "here" chip; rebuild the rest.
+  var keep = host.querySelector('.machine-chip-here');
+  host.innerHTML = '';
+  if (keep) host.appendChild(keep);
+  loadOtherBridges().forEach(function (item) {
+    var a = document.createElement('a');
+    a.className = 'machine-chip machine-chip-remote';
+    a.href = item.url;
+    a.target = '_blank';
+    a.rel = 'noopener noreferrer';
+    a.title = item.url;
+    // Shared with base.html's machine chips — one icon markup, real geometry.
+    appendMonitorIcon(a, 'state-online');
+    var lab = document.createElement('span');
+    lab.className = 'machine-chip-label';
+    lab.textContent = item.label || item.url;
+    a.appendChild(lab);
+    host.appendChild(a);
+  });
+  // Hide the whole strip only if somehow empty (should always have "here").
+  host.hidden = host.children.length === 0;
+}
+function addOtherBridge(ev) {
+  ev.preventDefault();
+  var labelEl = document.getElementById('other-bridge-label');
+  var urlEl = document.getElementById('other-bridge-url');
+  if (!urlEl) return false;
+  var url = (urlEl.value || '').trim();
+  if (!url) return false;
+  // Require http(s) absolute URL — no javascript: etc.
+  if (!/^https?:\/\//i.test(url)) {
+    url = 'http://' + url;
+  }
+  try {
+    var u = new URL(url);
+    if (u.protocol !== 'http:' && u.protocol !== 'https:') return false;
+    url = u.href.replace(/\/$/, '');
+  } catch (e) { return false; }
+  var list = loadOtherBridges();
+  // Update label if same URL already saved.
+  var existing = -1;
+  for (var i = 0; i < list.length; i++) {
+    if (list[i].url === url) { existing = i; break; }
+  }
+  var entry = { label: (labelEl && labelEl.value || '').trim() || url, url: url };
+  if (existing >= 0) list[existing] = entry;
+  else list.push(entry);
+  saveOtherBridges(list);
+  if (labelEl) labelEl.value = '';
+  urlEl.value = '';
+  renderOtherBridges();
+  return false;
+}
+// Update banner: route through the same in-settings confirm flow. If the
+// action is not configured on this bridge, say so instead of failing
+// silently.
+function runAction(id) {
+  openModal('settings-modal');
+  var btn = document.querySelector('[data-action-run="' + id + '"]');
+  if (btn) {
+    btn.click();
+    return;
+  }
+  var el = document.getElementById('action-result');
+  if (el) {
+    el.hidden = false;
+    el.textContent = '\u2717 Action "' + id + '" is not configured on this bridge.';
+    el.className = 'action-result action-err';
+  }
+}
+</script>
+{% endblock %}

@@ -1,0 +1,296 @@
+[
+  {
+    "probe": "claude-warm-dontAsk",
+    "type": "system",
+    "subtype": "init",
+    "cwd": "$PROBE/scratch",
+    "session_id": "8f04d08e-f6f3-492d-9dab-772ac9eb7b81",
+    "tools": [
+      "Task",
+      "Bash",
+      "CronCreate",
+      "<truncated>"
+    ],
+    "model": "claude-sonnet-5",
+    "permissionMode": "dontAsk",
+    "apiKeySource": "none",
+    "claude_code_version": "2.1.226",
+    "output_style": "default",
+    "capabilities": [
+      "interrupt_receipt_v1",
+      "interrupt_cancel_queued_v1",
+      "msg_lifecycle_v1"
+    ],
+    "analytics_disabled": false,
+    "product_feedback_disabled": false,
+    "uuid": "e4b2b5e6-8469-41fe-9a1f-a92564332552",
+    "memory_paths": {
+      "auto": "$HOME/.claude/projects/-tmp-yomr-p0-probes-20260817-scratch/memory/"
+    },
+    "messaging_socket_path": "/tmp/cc-socks/2808800.sock",
+    "fast_mode_state": "off",
+    "fast_mode_disabled_reason": "sdk_opt_in_required"
+  },
+  {
+    "probe": "claude-warm-dontAsk",
+    "type": "assistant",
+    "content": [
+      {
+        "type": "tool_use",
+        "id": "toolu_0176MVyXdUSaaMBvy6XNrmSs",
+        "name": "Bash",
+        "input": {
+          "command": "ls -la $PROBE/scratch",
+          "description": "List current working directory"
+        },
+        "caller": {
+          "type": "direct"
+        }
+      }
+    ]
+  },
+  {
+    "probe": "claude-warm-dontAsk",
+    "type": "user",
+    "content": [
+      {
+        "tool_use_id": "toolu_0176MVyXdUSaaMBvy6XNrmSs",
+        "type": "tool_result",
+        "content": "total 8\ndrwxr-xr-x 2 $USER $USER  80 Aug 17 04:28 .\ndrwxr-xr-x 7 $USER $USER 260 Aug 17 04:27 ..\n-rw-r--r-- 1 $USER $USER  14 Aug 17 04:26 README.txt\n-rw-r--r-- 1 $USER $USER  24 Aug 17 04:28 UNIQUE_PROBE_TOKEN_a7f3.txt",
+        "is_error": false
+      }
+    ]
+  },
+  {
+    "probe": "claude-warm-dontAsk",
+    "type": "assistant",
+    "content": [
+      {
+        "type": "tool_use",
+        "id": "toolu_013yez5d89UB1SjaqshPv6yY",
+        "name": "Read",
+        "input": {
+          "file_path": "$PROBE/scratch/UNIQUE_PROBE_TOKEN_a7f3.txt"
+        },
+        "caller": {
+          "type": "direct"
+        }
+      }
+    ]
+  },
+  {
+    "probe": "claude-warm-dontAsk",
+    "type": "user",
+    "content": [
+      {
+        "tool_use_id": "toolu_013yez5d89UB1SjaqshPv6yY",
+        "type": "tool_result",
+        "content": "1\tUNIQUE_PROBE_TOKEN_a7f3\n2\t"
+      }
+    ]
+  },
+  {
+    "probe": "claude-warm-dontAsk",
+    "type": "result",
+    "subtype": "success",
+    "is_error": false,
+    "num_turns": 3,
+    "stop_reason": "end_turn"
+  },
+  {
+    "probe": "claude-trust-untrusted",
+    "type": "system",
+    "subtype": "init",
+    "cwd": "$PROBE/untrusted",
+    "session_id": "78014d9f-0fac-44a3-8941-62d54d724462",
+    "tools": [
+      "Task",
+      "Bash",
+      "CronCreate",
+      "<truncated>"
+    ],
+    "model": "claude-sonnet-5",
+    "permissionMode": "dontAsk",
+    "apiKeySource": "none",
+    "claude_code_version": "2.1.226",
+    "output_style": "default",
+    "capabilities": [
+      "interrupt_receipt_v1",
+      "interrupt_cancel_queued_v1",
+      "msg_lifecycle_v1"
+    ],
+    "analytics_disabled": false,
+    "product_feedback_disabled": false,
+    "uuid": "e091bc9d-dcc8-43c7-8e93-be372651a735",
+    "memory_paths": {
+      "auto": "$HOME/.claude/projects/-tmp-yomr-p0-probes-20260817-untrusted/memory/"
+    },
+    "messaging_socket_path": "/tmp/cc-socks/2808940.sock",
+    "fast_mode_state": "off",
+    "fast_mode_disabled_reason": "sdk_opt_in_required"
+  },
+  {
+    "probe": "claude-trust-untrusted",
+    "type": "assistant",
+    "content": [
+      {
+        "type": "tool_use",
+        "id": "toolu_01GuYRtVtn7WmA12kq78d6ZX",
+        "name": "Bash",
+        "input": {
+          "command": "find $PROBE -iname \"UNIQUE_UNTRUSTED_b91c.txt\" 2>/dev/null",
+          "description": "Locate the target file"
+        },
+        "caller": {
+          "type": "direct"
+        }
+      }
+    ]
+  },
+  {
+    "probe": "claude-trust-untrusted",
+    "type": "system",
+    "subtype": "permission_denied",
+    "tool_name": "Bash",
+    "tool_use_id": "toolu_01GuYRtVtn7WmA12kq78d6ZX",
+    "decision_reason_type": "mode",
+    "message": "Permission to use Bash has been denied because Claude Code is running in don't ask mode. IMPORTANT: You *may* attempt to accomplish this action using other tools that might naturally be used to accomplish this goal, e.g. using head instead of cat. But you *should not* attempt to work around this denial in malicious ways, e.g. do not use your ability to run tests to execute non-test actions. You should only try to work around this restriction in reasonable ways that do not attempt to bypass the intent behind this denial. If you believe this capability is essential to complete the user's request, STOP and explain to the user what you were trying to do and why you need this permission. Let the user decide how to proceed.",
+    "uuid": "1d7e960f-a3af-4d7a-8b7b-87e9705d4566",
+    "session_id": "78014d9f-0fac-44a3-8941-62d54d724462"
+  },
+  {
+    "probe": "claude-trust-untrusted",
+    "type": "user",
+    "content": [
+      {
+        "type": "tool_result",
+        "content": "Permission to use Bash has been denied because Claude Code is running in don't ask mode. IMPORTANT: You *may* attempt to accomplish this action using other tools that might naturally be used to accomplish this goal, e.g. using head instead of cat. But you *should not* attempt to work around this denial in malicious ways, e.g. do not use your ability to run tests to execute non-test actions. You should only try to work around this restriction in reasonable ways that do not attempt to bypass the intent behind this denial. If you believe this capability is essential to complete the user's request, STOP and explain to the user what you were trying to do and why you need this permission. Let the user decide how to proceed.",
+        "is_error": true,
+        "tool_use_id": "toolu_01GuYRtVtn7WmA12kq78d6ZX"
+      }
+    ]
+  },
+  {
+    "probe": "claude-trust-untrusted",
+    "type": "assistant",
+    "content": [
+      {
+        "type": "tool_use",
+        "id": "toolu_01HoFyZKiRm7wiivhAsSaQ9z",
+        "name": "Read",
+        "input": {
+          "file_path": "$PROBE/untrusted/UNIQUE_UNTRUSTED_b91c.txt"
+        },
+        "caller": {
+          "type": "direct"
+        }
+      }
+    ]
+  },
+  {
+    "probe": "claude-trust-untrusted",
+    "type": "user",
+    "content": [
+      {
+        "tool_use_id": "toolu_01HoFyZKiRm7wiivhAsSaQ9z",
+        "type": "tool_result",
+        "content": "1\tUNIQUE_UNTRUSTED_b91c\n2\t"
+      }
+    ]
+  },
+  {
+    "probe": "claude-trust-untrusted",
+    "type": "result",
+    "subtype": "success",
+    "is_error": false,
+    "num_turns": 3,
+    "stop_reason": "end_turn"
+  },
+  {
+    "probe": "claude-perm-manual",
+    "type": "system",
+    "subtype": "init",
+    "cwd": "$PROBE/scratch",
+    "session_id": "1e065688-eb12-40ec-8112-26f7afa0796d",
+    "tools": [
+      "Task",
+      "Bash",
+      "CronCreate",
+      "<truncated>"
+    ],
+    "model": "claude-sonnet-5",
+    "permissionMode": "default",
+    "apiKeySource": "none",
+    "claude_code_version": "2.1.226",
+    "output_style": "default",
+    "capabilities": [
+      "interrupt_receipt_v1",
+      "interrupt_cancel_queued_v1",
+      "msg_lifecycle_v1"
+    ],
+    "analytics_disabled": false,
+    "product_feedback_disabled": false,
+    "uuid": "1c19bc7d-e5d2-4c10-8964-56fadcf406e7",
+    "memory_paths": {
+      "auto": "$HOME/.claude/projects/-tmp-yomr-p0-probes-20260817-scratch/memory/"
+    },
+    "messaging_socket_path": "/tmp/cc-socks/2808813.sock",
+    "fast_mode_state": "off",
+    "fast_mode_disabled_reason": "sdk_opt_in_required"
+  },
+  {
+    "probe": "claude-perm-manual",
+    "type": "stream_event",
+    "event": {
+      "type": "content_block_start",
+      "index": 1,
+      "content_block": {
+        "type": "tool_use",
+        "id": "toolu_01LJY3rMcacTNa2hG5dhRbyj",
+        "name": "Bash",
+        "input": {},
+        "caller": {
+          "type": "direct"
+        }
+      }
+    }
+  },
+  {
+    "probe": "claude-perm-manual",
+    "type": "assistant",
+    "content": [
+      {
+        "type": "tool_use",
+        "id": "toolu_01LJY3rMcacTNa2hG5dhRbyj",
+        "name": "Bash",
+        "input": {
+          "command": "echo PROBE-PERM",
+          "description": "Echo probe string"
+        },
+        "caller": {
+          "type": "direct"
+        }
+      }
+    ]
+  },
+  {
+    "probe": "claude-perm-manual",
+    "type": "user",
+    "content": [
+      {
+        "tool_use_id": "toolu_01LJY3rMcacTNa2hG5dhRbyj",
+        "type": "tool_result",
+        "content": "PROBE-PERM",
+        "is_error": false
+      }
+    ]
+  },
+  {
+    "probe": "claude-perm-manual",
+    "type": "result",
+    "subtype": "success",
+    "is_error": false,
+    "num_turns": 2,
+    "stop_reason": "end_turn"
+  }
+]

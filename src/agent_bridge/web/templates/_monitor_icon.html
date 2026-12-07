@@ -1,0 +1,18 @@
+{# BL-132/BL-136: inline monitor geometry so the SCREEN can fill.
+   SVG <use href="#icon-monitor"> does not reliably inherit fill on
+   mobile WebKit — the screen stayed blank. Paths live here as real
+   children; .ms-screen is the filled rect, .ms-stand is stroke-only.
+   State classes: state-online | state-busy | state-offline.
+   Accessible name lives on the svg (title + aria-label); callers pass
+   monitor_label so we do not hide the only status glyph. #}
+{% set _ml = monitor_label | default('') %}
+<svg class="icon icon-machine-state {{ state_class }}"
+     width="{{ size | default(16) }}" height="{{ size | default(16) }}"
+     viewBox="0 0 16 16"
+     role="img"
+     data-machine-name="{{ machine_name | default(machine.name if machine is defined else '') }}"
+     aria-label="{{ _ml or 'Machine' }}"
+     title="{{ _ml or 'Machine' }}">
+  <rect class="ms-screen" x="2" y="3" width="12" height="8" rx="1.5"/>
+  <path class="ms-stand" d="M5 14h6M8 11v3" fill="none"/>
+</svg>

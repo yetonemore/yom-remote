@@ -1,0 +1,105 @@
+[
+  {
+    "type": "system",
+    "subtype": "init",
+    "permissionMode": "bypassPermissions",
+    "cwd": "$PROBE/scratch",
+    "session_id": "d1dac0c6-9b5b-4fc5-b201-fbff35ba2d6a",
+    "model": "Qwen3.8-Max"
+  },
+  {
+    "type": "assistant",
+    "content": [
+      {
+        "type": "thinking",
+        "thinking": "List the current directory and find the files that start with UNIQUE_PROBE_TOKEN.",
+        "signature": "<redacted>"
+      }
+    ]
+  },
+  {
+    "type": "assistant",
+    "content": [
+      {
+        "type": "tool_use",
+        "id": "call_bb575a7fa3af4238bbaa5bbf",
+        "name": "Bash",
+        "input": {
+          "command": "ls $PROBE/scratch",
+          "description": "List files in current working directory"
+        }
+      }
+    ]
+  },
+  {
+    "type": "user",
+    "content": [
+      {
+        "type": "tool_result",
+        "tool_use_id": "call_bb575a7fa3af4238bbaa5bbf",
+        "content": "README.txt\nUNIQUE_PROBE_TOKEN_a7f3.txt"
+      }
+    ]
+  },
+  {
+    "type": "assistant",
+    "content": [
+      {
+        "type": "thinking",
+        "thinking": "I'll read the file.",
+        "signature": "<redacted>"
+      }
+    ]
+  },
+  {
+    "type": "assistant",
+    "content": [
+      {
+        "type": "tool_use",
+        "id": "call_0d02be69064d4847ac5a5471",
+        "name": "Read",
+        "input": {
+          "file_path": "$PROBE/scratch/UNIQUE_PROBE_TOKEN_a7f3.txt"
+        }
+      }
+    ]
+  },
+  {
+    "type": "user",
+    "content": [
+      {
+        "type": "tool_result",
+        "tool_use_id": "call_0d02be69064d4847ac5a5471",
+        "content": "1\tUNIQUE_PROBE_TOKEN_a7f3\n2\t"
+      }
+    ]
+  },
+  {
+    "type": "assistant",
+    "content": [
+      {
+        "type": "thinking",
+        "thinking": "I found the token: UNIQUE_PROBE_TOKEN_a7f3. I need to respond with just that token and PROBE-OK.",
+        "signature": "<redacted>"
+      }
+    ]
+  },
+  {
+    "type": "assistant",
+    "content": [
+      {
+        "type": "text",
+        "text": "UNIQUE_PROBE_TOKEN_a7f3 PROBE-OK",
+        "citations": null
+      }
+    ]
+  },
+  {
+    "type": "result",
+    "subtype": "success",
+    "result": "UNIQUE_PROBE_TOKEN_a7f3 PROBE-OK",
+    "is_error": false,
+    "num_turns": 3,
+    "stop_reason": "end_turn"
+  }
+]

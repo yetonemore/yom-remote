@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% block title %}Files — {{ product_name }}{% endblock %}
+{% block content %}
+<header class="app-header" role="banner">
+  <a href="/" class="btn-icon" title="Back" aria-label="Back">&#8592;</a>
+  <h1>Files <span class="machine-tag toolbar-label">@{{ machine_name }}</span></h1>
+  <span class="header-actions"></span>
+</header>
+<div class="app-col">
+
+{% if error %}
+<div class="card" style="margin:16px;text-align:center">
+  <p class="text-dim">{{ error }}</p>
+</div>
+{% elif roots %}
+<div class="files-toolbar">
+  <select id="root-select" onchange="switchRoot(this.value)">
+    {% for r in roots %}
+    <option value="{{ r.idx }}" {% if r.idx == current_root %}selected{% endif %}>{{ r.name }}</option>
+    {% endfor %}
+  </select>
+</div>
+
+<nav class="files-breadcrumb">
+  <a href="/files?root={{ current_root }}">/</a>
+  {% set parts = current_path.split('/') if current_path else [] %}
+  {% set ns = namespace(cumulative='') %}
+  {% for part in parts %}
+    {% if part %}
+      {% set ns.cumulative = ns.cumulative + '/' + part if ns.cumulative else part %}
+      / <a href="/files?root={{ current_root }}&path={{ ns.cumulative }}">{{ part }}</a>
+    {% endif %}
+  {% endfor %}
+</nav>
+
+<div class="files-list">
+  {% if current_path %}
+  <a href="/files?root={{ current_root }}&path={{ parent_path }}" class="file-row file-dir">
+    <span class="file-icon"><svg class="icon" width="16" height="16" aria-hidden="true"><use href="#icon-folder"/></svg></span>
+    <span class="file-name">..</span>
+  </a>
+  {% endif %}
+  {% for entry in entries %}
+  {% if entry.is_dir %}
+  <a href="/files?root={{ current_root }}&path={{ entry.path }}" class="file-row file-dir">
+    <span class="file-icon"><svg class="icon" width="16" height="16" aria-hidden="true"><use href="#icon-folder"/></svg></span>
+    <span class="file-name">{{ entry.name }}</span>
+  </a>
+  {% else %}
+  <a href="#" onclick="viewFile('{{ entry.path }}', '{{ entry.name }}'); return false;" class="file-row file-file">
+    <span class="file-icon"><svg class="icon" width="16" height="16" aria-hidden="true"><use href="#icon-document"/></svg></span>
+    <span class="file-name">{{ entry.name }}</span>
+    <span class="file-size">{{ entry.size | filesizeformat }}</span>
+  </a>
+  {% endif %}
+  {% endfor %}
+  {% if not entries and not current_path %}
+  <p class="text-dim" style="text-align:center;padding:24px">Empty directory</p>
+  {% endif %}
+</div>
+
+{# File viewer: native <dialog> — same openModal/showModal lifecycle as
+   Settings / New chat / snippets. Icon-only close matches sibling sheets. #}
+<dialog id="file-viewer-modal" class="modal modal-file"
+        aria-labelledby="file-viewer-title" aria-modal="true">
+  <div class="modal-head">
+    <h2 id="file-viewer-title">File</h2>
+    <button type="button" class="btn-icon btn-icon-dim"
+            onclick="this.closest('dialog').close()"><svg class="icon" width="16" height="16" aria-hidden="true"><use href="#icon-close"/></svg></button>
+  </div>
+  <pre id="file-viewer-content" class="file-viewer-content"></pre>
+</dialog>
+
+<script>
+function switchRoot(rootIdx) {
+  window.location.href = '/files?root=' + rootIdx;
+}
+
+function viewFile(path, name) {
+  const root = {{ current_root }};
+  const title = document.getElementById('file-viewer-title');
+  const body = document.getElementById('file-viewer-content');
+  fetch('/api/v1/files/' + root + '/read?path=' + encodeURIComponent(path))
+    .then(function (r) {
+      return r.json().then(function (data) {
+        return {ok: r.ok, status: r.status, data: data};
+      }, function () {
+        return {ok: false, status: r.status, data: {}};
+      });
+    })
+    .then(function (res) {
+      title.textContent = name;
+      if (!res.ok || (res.data && res.data.error)) {
+        body.textContent = yomPlain(res.status, res.data, 'read', 'Could not read the file.');
+      } else {
+        body.textContent = res.data.content;
+      }
+      openModal('file-viewer-modal');
+    })
+    .catch(function () {
+      title.textContent = name;
+      body.textContent = yomPlain(0, null, 'read', 'Could not read the file.');
+      openModal('file-viewer-modal');
+    });
+}
+</script>
+{% endif %}
+</div>{# /.app-col #}
+{% endblock %}

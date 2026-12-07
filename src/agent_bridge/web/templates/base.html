@@ -1,0 +1,887 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
+  <meta name="theme-color" content="#0f1117">
+  <!-- iOS home-screen: without these, "Add to Home Screen" is just a Safari tab bookmark. -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="{{ product_name }}">
+  <!-- PWA manifest + icons (BL-033); ?v= busts stale caches after UI trains -->
+  <link rel="manifest" href="/static/manifest.webmanifest?v={{ asset_v }}">
+  <link rel="apple-touch-icon" href="/static/icon-192.png?v={{ asset_v }}">
+  <!-- Browser tab: the YOM pixel face, hand-drawn at 16/32/48 px. Large icons come from the manifest. -->
+  <link rel="icon" sizes="16x16 32x32 48x48" href="/static/favicon.ico?v={{ asset_v }}">
+  <script>
+    // One-time move to the YOM design system store (DESIGN-YOM-DESIGN-SYSTEM
+    // step 5). Theme, colour scheme, font size and density now live in the
+    // kit's 'yom-appearance' document that /app/ shares; the classic keys
+    // bridge-theme / bridge-font are retired. An existing value is mapped
+    // across on first load so nobody loses their colours — unless the shared
+    // default already names one, which means the user picked it in /app/
+    // afterwards and that choice wins. Runs before boot.js so the first paint
+    // is already the right scheme.
+    (function () {
+      var LEGACY_PALETTE_MAP = {
+        'dark': 'dark',
+        'light': 'light',
+        'dracula': 'dracula',
+        'nord': 'nord',
+        'solarized': 'solarized',
+        'phosphor': 'phosphor',
+        'amber': 'amber',
+        'xt': 'xt',
+        'gruvbox': 'gruvbox',
+        'catppuccin': 'catppuccin',
+        'tokyo-night': 'tokyo-night',
+        'monokai': 'monokai',
+        'one-dark': 'one-dark',
+        'rose-pine': 'rose-pine'
+      };
+      try {
+        var legacyScheme = localStorage.getItem('bridge-theme');
+        var legacyFont = parseInt(localStorage.getItem('bridge-font'), 10);
+        if (!legacyScheme && !isFinite(legacyFont)) return;
+        var saved = JSON.parse(localStorage.getItem('yom-appearance') || '{}') || {};
+        var defaults = saved.default || {};
+        var mappedScheme = legacyScheme && LEGACY_PALETTE_MAP[legacyScheme];
+        if (mappedScheme && !defaults.scheme) defaults.scheme = mappedScheme;
+        if (mappedScheme && !defaults.theme) defaults.theme = 'classic';
+        if (isFinite(legacyFont) && !defaults.font) {
+          defaults.font = Math.min(22, Math.max(14, legacyFont));
+        }
+        saved.default = defaults;
+        localStorage.setItem('yom-appearance', JSON.stringify(saved));
+        localStorage.removeItem('bridge-theme');
+        localStorage.removeItem('bridge-font');
+      } catch (e) {
+        /* nothing stored, or storage unavailable — the kit defaults apply */
+      }
+    })();
+  </script>
+  {# YOM design system kit: the 14 scheme palettes, then the semantic tokens
+     and the density/font scales, then boot.js — and only then the classic
+     style.css, which is layout and component shape with no colour of its own.
+     boot.js is a classic script on purpose: a module is deferred, and a
+     deferred apply means one frame of the wrong scheme. #}
+  <link rel="stylesheet" href="/static/app/schemes.css?v={{ asset_v }}">
+  <link rel="stylesheet" href="/static/app/yom-ds.css?v={{ asset_v }}">
+  <script src="/static/app/boot.js?v={{ asset_v }}"></script>
+  <script src="/static/app/errors.js?v={{ asset_v }}"></script>
+  <script>
+    // Layout prefs stay classic-local (they belong to this theme, not to the
+    // shared kit). BL-114b: bridge-btw defaults ON — only explicit off is
+    // stored as data-btw. BL-169: toolbar placement is per origin/device
+    // (localStorage), default top.
+    (function () {
+      try {
+        var b = localStorage.getItem('bridge-btw');
+        document.documentElement.dataset.btw =
+          (b === '0' || b === 'false' || b === 'off') ? 'off' : 'on';
+        var tb = localStorage.getItem('bridge-toolbar');
+        if (tb === 'top' || tb === 'bottom' || tb === 'left' || tb === 'right') {
+          document.documentElement.dataset.toolbar = tb;
+        } else {
+          document.documentElement.dataset.toolbar = 'top';
+        }
+        var hand = localStorage.getItem('bridge-hand');
+        document.documentElement.dataset.hand = (hand === 'left') ? 'left' : 'right';
+      } catch (e) {
+        document.documentElement.dataset.toolbar = 'top';
+        document.documentElement.dataset.hand = 'right';
+      }
+    })();
+  </script>
+  <title>{% block title %}{{ product_name }}{% endblock %}</title>
+  {# asset_v busts browser + SW caches after UI trains (missing CSS symptom). #}
+  <link rel="stylesheet" href="/static/style.css?v={{ asset_v }}">
+  <script src="/static/htmx.min.js?v={{ asset_v }}"></script>
+</head>
+<body class="{% block bodyclass %}{% endblock %}">
+  {# BL-105: SVG icon sprite — stroke-based, currentColor, theme-aware.
+     Replace entity/emoji glyphs; composer ▲ ↑ ■ stay (BL-092). #}
+  <svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+    <symbol id="icon-monitor" viewBox="0 0 16 16">
+      <rect x="2" y="3" width="12" height="8" rx="1.5"/>
+      <path d="M5 14h6M8 11v3"/>
+    </symbol>
+    <symbol id="icon-folder" viewBox="0 0 16 16">
+      <path d="M2 4.5A1.5 1.5 0 0 1 3.5 3H6l1.5 2h5A1.5 1.5 0 0 1 14 6.5v5a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 2 11.5z"/>
+    </symbol>
+    <symbol id="icon-dots" viewBox="0 0 16 16">
+      <circle cx="8" cy="3" r="1"/><circle cx="8" cy="8" r="1"/><circle cx="8" cy="13" r="1"/>
+    </symbol>
+    <symbol id="icon-close" viewBox="0 0 16 16">
+      <path d="M4 4l8 8M12 4l-8 8"/>
+    </symbol>
+    <symbol id="icon-pin" viewBox="0 0 16 16">
+      <path d="M9.5 2L14 6.5 11 9.5 10 14l-4-4-3 3"/>
+      <path d="M6.5 9.5l-3-3L8 2"/>
+    </symbol>
+    <symbol id="icon-camera" viewBox="0 0 16 16">
+      <rect x="1.5" y="5" width="13" height="9" rx="2"/>
+      <circle cx="8" cy="9.5" r="2.5"/>
+      <path d="M5.5 5L6.5 3h3l1 2"/>
+    </symbol>
+    <symbol id="icon-document" viewBox="0 0 16 16">
+      <path d="M4 1.5h5.5L13 5v9.5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-12a1 1 0 0 1 1-1z"/>
+      <path d="M9 1.5V5h3.5"/>
+    </symbol>
+    <symbol id="icon-refresh" viewBox="0 0 16 16">
+      <path d="M13 3v4h-4"/><path d="M3 13V9h4"/>
+      <path d="M12.5 7A5.5 5.5 0 0 0 3.2 5.2L3 9"/>
+      <path d="M3.5 9a5.5 5.5 0 0 0 9.3 1.8l.2-3.8"/>
+    </symbol>
+    <symbol id="icon-settings" viewBox="0 0 16 16">
+      {# Gear, not sun/sparkle rays. #}
+      <path fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"
+            d="M6.2 1.6h3.6l.35 1.45c.42.16.8.4 1.14.68l1.45-.55 1.8 3.12-1.18 1.02c.08.32.12.66.12 1.02s-.04.7-.12 1.02l1.18 1.02-1.8 3.12-1.45-.55a4.6 4.6 0 0 1-1.14.68L9.8 14.4H6.2l-.35-1.45a4.6 4.6 0 0 1-1.14-.68l-1.45.55-1.8-3.12 1.18-1.02A4.2 4.2 0 0 1 2.52 8c0-.36.04-.7.12-1.02L1.46 5.96l1.8-3.12 1.45.55c.34-.28.72-.52 1.14-.68z"/>
+      <circle cx="8" cy="8" r="2.15" fill="none" stroke="currentColor" stroke-width="1.3"/>
+    </symbol>
+    <symbol id="icon-clipboard" viewBox="0 0 16 16">
+      <rect x="3" y="3" width="10" height="12" rx="1.5"/>
+      <rect x="5.5" y="1" width="5" height="3" rx="1"/>
+    </symbol>
+    <symbol id="icon-pencil" viewBox="0 0 16 16">
+      <path d="M11.5 1.5l3 3L5 14H2v-3z"/>
+      <path d="M9.5 3.5l3 3"/>
+    </symbol>
+    <symbol id="icon-archive" viewBox="0 0 16 16">
+      {# Filing box with a down arrow — archive, not an empty crate. #}
+      <path d="M3 6.5h10v7H3z"/>
+      <path d="M2 4h12v2.5H2z"/>
+      <path d="M8 7.2v4"/>
+      <path d="M6.2 9.5L8 11.3 9.8 9.5"/>
+    </symbol>
+    <symbol id="icon-export" viewBox="0 0 16 16">
+      {# Arrow down into a tray = download, not upload. #}
+      <path d="M8 2.2v7.2"/>
+      <path d="M5.2 7.2L8 10l2.8-2.8"/>
+      <path d="M3 12.2h10"/>
+      <path d="M4.2 13.5h7.6"/>
+    </symbol>
+    <symbol id="icon-machines" viewBox="0 0 16 16">
+      <rect x="5.5" y="1.5" width="9" height="6.5" rx="1"/>
+      <path d="M8 9.2h4"/>
+      <rect x="1.5" y="6.5" width="9" height="6.5" rx="1"/>
+      <path d="M4 14.2h4"/>
+    </symbol>
+    <symbol id="icon-trash" viewBox="0 0 16 16">
+      <path d="M3 4.5h10"/>
+      <path d="M5.5 4.5l.5-1.5h4l.5 1.5"/>
+      <path d="M4.5 4.5l.7 9h5.6l.7-9"/>
+    </symbol>
+    {# BL-124: no `>_` glyph in this product. "Terminal" here means the
+       physical box, so a machine is always #icon-monitor — the shell-prompt
+       symbol that used to live at this spot was never called from anywhere
+       and is deleted so no future call site reaches for it. Icon vocabulary
+       is closed: monitor, folder, settings, hamburger, plus the set above. #}
+  </svg>
+  {# BL-067: reconnecting state — never an open-ended spinner. When the
+     bridge goes down (requested restart, watchdog recycle, crash) requests
+     fail; this banner names what is happening and reloads the page the
+     moment /health answers again. #}
+  <div id="reconnect-banner" class="reconnect-banner" hidden>
+    <span class="turn-anim" aria-hidden="true"></span>
+    <span id="reconnect-text">Bridge unreachable — reconnecting…</span>
+  </div>
+  <div id="copy-status" class="copy-status" role="status" aria-live="polite" hidden></div>
+  {% block content %}{% endblock %}
+  <script>
+    // Modal helpers: open/close by id on native <dialog> only (showModal).
+    // Backdrop tap (click target is the dialog element) and Escape close natively.
+    // Long-jobs list auto-refreshes while Settings is open (see index.html).
+    function openModal(id) {
+      var el = document.getElementById(id);
+      if (!el || typeof el.showModal !== 'function') return;
+      if (!el.open) el.showModal();
+      if (id === 'settings-modal' && typeof onSettingsOpened === 'function') {
+        onSettingsOpened();
+      }
+      if (id === 'machines-modal' && typeof fillApkMachines === 'function') {
+        fillApkMachines();
+      }
+    }
+    function closeModal(id) {
+      var el = document.getElementById(id);
+      if (!el || typeof el.close !== 'function') return;
+      if (el.open) el.close();
+      if (id === 'settings-modal' && typeof onSettingsClosed === 'function') {
+        onSettingsClosed();
+      }
+    }
+    document.addEventListener('click', function (e) {
+      if (e.target instanceof HTMLDialogElement) {
+        e.target.close();
+        if (e.target.id === 'settings-modal' && typeof onSettingsClosed === 'function') {
+          onSettingsClosed();
+        }
+      }
+    });
+    // In-place rename (home-row menus + chat menu): submit via fetch so the
+    // dialog stays open and displays the updated name (the operator 2026-08-03).
+    // The route answers JSON when X-Requested-With: fetch is set.
+    // NOTE: this must NOT be async — onsubmit="return renameChat(this)"
+    // needs a synchronous false, and an async function returns a (truthy)
+    // Promise, which lets the form do a full-page submit and close the
+    // dialog anyway. The fetch work runs in an inner async block instead.
+    function renameChat(form) {
+      var input = form.querySelector('input[name="title"]');
+      var btn = form.querySelector('button[type="submit"]');
+      var title = input.value.trim();
+      if (!title) return false;
+      function flash(text, then) {
+        if (!btn) return;
+        btn.textContent = text;
+        btn.disabled = true;
+        setTimeout(function () { btn.textContent = then; btn.disabled = false; }, 1500);
+      }
+      (async function () {
+        try {
+          var r = await fetch(form.action, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/x-www-form-urlencoded',
+              'X-Requested-With': 'fetch'
+            },
+            body: new URLSearchParams({title: title})
+          });
+          var data = await r.json();
+          if (data.ok) {
+            input.value = data.title;
+            var dlg = form.closest('dialog');
+            if (dlg) {
+              var h2 = dlg.querySelector('.modal-head h2');
+              if (h2) h2.textContent = data.title;
+            }
+            // Keep the underlying list row in sync without a page reload.
+            var m = form.action.match(/\/c\/([^/]+)\/rename/);
+            if (m) {
+              var rowTitle = document.querySelector(
+                '.chat-row-main[href="/c/' + m[1] + '"] .chat-row-title-text');
+              if (rowTitle) rowTitle.textContent = data.title;
+            }
+            flash('\u2713 Renamed', 'Rename');
+          } else {
+            flash('Failed', 'Rename');
+          }
+        } catch (e) {
+          flash('Failed', 'Rename');
+        }
+      })();
+      return false;
+    }
+    // Appearance prefs (BL-039 → DESIGN-YOM-DESIGN-SYSTEM step 5): theme,
+    // colour scheme, font size and density live in the kit's 'yom-appearance'
+    // document — the same one /app/ reads and writes on this origin, so one
+    // choice covers both UIs (global default + per-machine override).
+    // boot.js applied it before first paint; these helpers read it back
+    // from <html> ([data-theme], [data-scheme], [data-density], root
+    // font-size) so the sheet can never disagree with what is on screen.
+    // Toolbar placement, handedness and the BTW queue stay classic-local:
+    // they are this theme's layout, not part of the shared kit.
+    var APPEARANCE_KEY = 'yom-appearance';
+    var LAST_MACHINE_KEY = 'yom-last-machine';
+    var THEME_IDS = ['classic'];
+    var SCHEME_IDS = ['dark', 'light', 'dracula', 'nord', 'solarized', 'phosphor',
+      'amber', 'xt', 'gruvbox', 'catppuccin', 'tokyo-night', 'monokai',
+      'one-dark', 'rose-pine'];
+    var SCHEME_LABELS = {
+      'dark': 'Dark',
+      'light': 'Light',
+      'dracula': 'Dracula',
+      'nord': 'Nord',
+      'solarized': 'Solarized',
+      'phosphor': 'Phosphor',
+      'amber': 'Amber',
+      'xt': 'IBM XT',
+      'gruvbox': 'Gruvbox',
+      'catppuccin': 'Catppuccin',
+      'tokyo-night': 'Tokyo Night',
+      'monokai': 'Monokai',
+      'one-dark': 'One Dark',
+      'rose-pine': 'Rosé Pine'
+    };
+    var DENSITIES = ['compact', 'default', 'comfortable'];
+    var FONT_STEPS = [14, 15, 16, 17, 18, 20, 22];
+    var FONT_MIN = 14;
+    var FONT_MAX = 22;
+    var appearanceScope = null;
+    function currentMachineKey() {
+      var root = document.documentElement;
+      var key = '';
+      if (root && root.dataset && root.dataset.machineId) {
+        key = root.dataset.machineId;
+      }
+      if (!key) {
+        try {
+          var last = localStorage.getItem(LAST_MACHINE_KEY);
+          if (last) key = last;
+        } catch (e) {}
+      }
+      if (!key) {
+        key = (typeof location !== 'undefined' && location.host) || '';
+      }
+      if (key) {
+        try { localStorage.setItem(LAST_MACHINE_KEY, key); } catch (e) {}
+      }
+      return key;
+    }
+    function readAppearanceStore() {
+      try {
+        return JSON.parse(localStorage.getItem(APPEARANCE_KEY) || '{}') || {};
+      } catch (e) {
+        return {};
+      }
+    }
+    function hasAppearanceOverride() {
+      var key = currentMachineKey();
+      if (!key) return false;
+      var saved = readAppearanceStore();
+      var entry = saved.machines && saved.machines[key];
+      return !!(entry && Object.keys(entry).length);
+    }
+    function currentAppearanceScope() {
+      if (appearanceScope === 'machine' || appearanceScope === 'default') {
+        return appearanceScope;
+      }
+      return hasAppearanceOverride() ? 'machine' : 'default';
+    }
+    function currentTheme() {
+      var t = document.documentElement.dataset.uiTheme || document.documentElement.dataset.theme;
+      return THEME_IDS.indexOf(t) >= 0 ? t : 'classic';
+    }
+    function currentScheme() {
+      var s = document.documentElement.dataset.scheme;
+      return SCHEME_IDS.indexOf(s) >= 0 ? s : 'dark';
+    }
+    function currentDensity() {
+      var d = document.documentElement.dataset.density;
+      return DENSITIES.indexOf(d) >= 0 ? d : 'default';
+    }
+    function currentFont() {
+      var f = parseInt(document.documentElement.style.fontSize, 10);
+      if (!isFinite(f)) f = 16;
+      return Math.min(FONT_MAX, Math.max(FONT_MIN, f));
+    }
+    function applyStoredAppearance() {
+      var saved = readAppearanceStore();
+      var defaults = saved.default || {};
+      var key = currentMachineKey();
+      var over = (key && saved.machines && saved.machines[key]) || {};
+      var pick = function (field, allowed, fallback) {
+        var v = over[field] || defaults[field];
+        return allowed.indexOf(v) >= 0 ? v : fallback;
+      };
+      var themeChoice = pick('theme', THEME_IDS, 'classic');
+      document.documentElement.dataset.uiTheme = themeChoice;
+      document.documentElement.dataset.theme = themeChoice;
+      document.documentElement.dataset.scheme = pick('scheme', SCHEME_IDS, 'dark');
+      document.documentElement.dataset.density = pick('density', DENSITIES, 'default');
+      var font = parseInt(over.font || defaults.font, 10);
+      if (!isFinite(font)) font = 16;
+      document.documentElement.style.fontSize = Math.min(FONT_MAX, Math.max(FONT_MIN, font)) + 'px';
+    }
+    function saveAppearance(values) {
+      try {
+        var saved = readAppearanceStore();
+        var scope = currentAppearanceScope();
+        var key = currentMachineKey();
+        if (scope === 'machine' && key) {
+          if (!saved.machines || typeof saved.machines !== 'object') {
+            saved.machines = {};
+          }
+          var entry = saved.machines[key] || {};
+          for (var mk in values) {
+            if (Object.prototype.hasOwnProperty.call(values, mk)) entry[mk] = values[mk];
+          }
+          saved.machines[key] = entry;
+        } else {
+          var defaults = saved.default || {};
+          for (var k in values) {
+            if (Object.prototype.hasOwnProperty.call(values, k)) defaults[k] = values[k];
+          }
+          saved.default = defaults;
+        }
+        localStorage.setItem(APPEARANCE_KEY, JSON.stringify(saved));
+      } catch (e) {
+        /* private mode: the page still repaints, the choice just is not kept */
+      }
+    }
+    function setAppearanceScope(scope) {
+      appearanceScope = (scope === 'machine') ? 'machine' : 'default';
+      syncPrefs();
+    }
+    function clearAppearanceOverride() {
+      var key = currentMachineKey();
+      if (key) {
+        try {
+          var saved = readAppearanceStore();
+          if (saved.machines) delete saved.machines[key];
+          localStorage.setItem(APPEARANCE_KEY, JSON.stringify(saved));
+        } catch (e) {}
+      }
+      appearanceScope = 'default';
+      applyStoredAppearance();
+      syncPrefs();
+    }
+    // BL-114b: BTW queue enable — localStorage key bridge-btw, default ON.
+    function isBtwOn() {
+      return (document.documentElement.dataset.btw || 'on') !== 'off';
+    }
+    function setBtw(on) {
+      document.documentElement.dataset.btw = on ? 'on' : 'off';
+      try { localStorage.setItem('bridge-btw', on ? '1' : '0'); } catch (e) {}
+      syncPrefs();
+      if (typeof syncComposer === 'function') syncComposer();
+    }
+    function toggleBtw() { setBtw(!isBtwOn()); }
+    function syncPrefs() {
+      var scope = currentAppearanceScope();
+      document.querySelectorAll('.scope-chip').forEach(function (c) {
+        var on = c.dataset.scopePick === scope;
+        c.classList.toggle('scope-chip-active', on);
+        c.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+      var hasOver = hasAppearanceOverride();
+      document.querySelectorAll('#override-hint, .override-hint-row').forEach(function (h) {
+        h.hidden = !hasOver;
+      });
+      var theme = currentTheme();
+      document.querySelectorAll('.theme-chip').forEach(function (c) {
+        var on = c.dataset.uiThemePick === theme;
+        c.classList.toggle('theme-chip-active', on);
+        c.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+      var scheme = currentScheme();
+      document.querySelectorAll('.scheme-chip').forEach(function (c) {
+        var on = c.dataset.scheme === scheme;
+        c.classList.toggle('scheme-chip-active', on);
+        c.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+      document.querySelectorAll('.scheme-name-label').forEach(function (l) {
+        l.textContent = SCHEME_LABELS[scheme] || scheme;
+      });
+      document.querySelectorAll('.font-size-label').forEach(function (l) {
+        l.textContent = currentFont() + 'px';
+      });
+      var density = currentDensity();
+      document.querySelectorAll('.density-chip').forEach(function (c) {
+        var on = c.dataset.densityPick === density;
+        c.classList.toggle('density-chip-active', on);
+        c.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+      document.querySelectorAll('.btw-toggle-label').forEach(function (l) {
+        l.textContent = isBtwOn() ? 'On' : 'Off';
+      });
+      document.querySelectorAll('.btw-toggle').forEach(function (b) {
+        b.setAttribute('aria-pressed', isBtwOn() ? 'true' : 'false');
+      });
+      var toolbar = document.documentElement.dataset.toolbar || 'top';
+      document.querySelectorAll('.toolbar-chip').forEach(function (c) {
+        var on = c.dataset.toolbarPick === toolbar;
+        c.classList.toggle('toolbar-chip-active', on);
+        c.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+      var hand = document.documentElement.dataset.hand || 'right';
+      document.querySelectorAll('.hand-chip').forEach(function (c) {
+        var on = c.dataset.handPick === hand;
+        c.classList.toggle('hand-chip-active', on);
+        c.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+      var m = document.querySelector('meta[name="theme-color"]');
+      if (m) m.content = getComputedStyle(document.documentElement)
+        .getPropertyValue('--bg').trim();
+    }
+    function setTheme(name) {
+      if (THEME_IDS.indexOf(name) < 0) return;
+      document.documentElement.dataset.uiTheme = name;
+      document.documentElement.dataset.theme = name;
+      saveAppearance({ theme: name });
+      syncPrefs();
+    }
+    function setScheme(name) {
+      if (SCHEME_IDS.indexOf(name) < 0) return;
+      document.documentElement.dataset.scheme = name;
+      saveAppearance({ scheme: name });
+      syncPrefs();
+    }
+    function setDensity(density) {
+      if (DENSITIES.indexOf(density) < 0) return;
+      document.documentElement.dataset.density = density;
+      saveAppearance({ density: density });
+      syncPrefs();
+    }
+    function bumpFont(dir) {
+      var f = currentFont();
+      var next = f;
+      for (var i = 0; i < FONT_STEPS.length; i++) {
+        if (dir > 0 && FONT_STEPS[i] > f) { next = FONT_STEPS[i]; break; }
+        if (dir < 0 && FONT_STEPS[i] < f) { next = FONT_STEPS[i]; }
+      }
+      if (next === f) return;   // already at the end of the ladder
+      document.documentElement.style.fontSize = next + 'px';
+      saveAppearance({ font: next });
+      syncPrefs();
+    }
+    function currentToolbar() {
+      var t = document.documentElement.dataset.toolbar || 'top';
+      return (t === 'bottom' || t === 'left' || t === 'right') ? t : 'top';
+    }
+    function setToolbar(pos) {
+      if (pos !== 'top' && pos !== 'bottom' && pos !== 'left' && pos !== 'right') {
+        pos = 'top';
+      }
+      document.documentElement.dataset.toolbar = pos;
+      try { localStorage.setItem('bridge-toolbar', pos); } catch (e) {}
+      syncPrefs();
+    }
+    function apkMachineRows() {
+      try {
+        if (typeof YomrShell !== 'undefined' && YomrShell.listMachines) {
+          var listed = JSON.parse(YomrShell.listMachines());
+          if (listed && listed.length) return listed;
+        }
+        if (window.__yomrMachines && window.__yomrMachines.length) {
+          return window.__yomrMachines;
+        }
+      } catch (e) {}
+      return null;
+    }
+    function machineStatusClass(m) {
+      var s = (m && m.status) || '';
+      if (s === 'offline' || s === 'disconnected') return 'state-offline';
+      if (s === 'tls' || s === 'auth' || s === 'unavailable') return 'state-unavailable';
+      if (s === 'busy' || s === 'connecting') return 'state-busy';
+      if (m && m.current && document.querySelector('.icon-machine-state.state-busy')) {
+        return 'state-busy';
+      }
+      return 'state-online';
+    }
+    // BL-132/136: real inline geometry, mirroring _monitor_icon.html. The
+    // <use> this replaces was created in the xlink namespace, so it was never
+    // an SVG element and the chip screen rendered blank; sprite references
+    // also do not reliably inherit fill on mobile WebKit. viewBox is required
+    // now that the paths are direct children, not a scaled symbol.
+    function appendMonitorIcon(host, stateClass) {
+      var NS = 'http://www.w3.org/2000/svg';
+      var mon = document.createElementNS(NS, 'svg');
+      mon.setAttribute('class', 'icon icon-machine-state ' + (stateClass || 'state-online'));
+      mon.setAttribute('width', '14');
+      mon.setAttribute('height', '14');
+      mon.setAttribute('viewBox', '0 0 16 16');
+      mon.setAttribute('aria-hidden', 'true');
+      var screen = document.createElementNS(NS, 'rect');
+      screen.setAttribute('class', 'ms-screen');
+      screen.setAttribute('x', '2');
+      screen.setAttribute('y', '3');
+      screen.setAttribute('width', '12');
+      screen.setAttribute('height', '8');
+      screen.setAttribute('rx', '1.5');
+      var stand = document.createElementNS(NS, 'path');
+      stand.setAttribute('class', 'ms-stand');
+      stand.setAttribute('d', 'M5 14h6M8 11v3');
+      stand.setAttribute('fill', 'none');
+      mon.appendChild(screen);
+      mon.appendChild(stand);
+      host.appendChild(mon);
+    }
+    function makeMachineChip(m, onPick) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'machine-chip' + (m.current ? ' machine-chip-here' : ' machine-chip-remote');
+      if (m.current) b.setAttribute('aria-current', 'true');
+      b.title = m.current ? ('This bridge, ' + m.name) : ('Switch to ' + m.name);
+      appendMonitorIcon(b, machineStatusClass(m));
+      var lab = document.createElement('span');
+      lab.className = 'machine-chip-label';
+      lab.textContent = m.name;
+      b.appendChild(lab);
+      if (m.current) {
+        var tag = document.createElement('span');
+        tag.className = 'machine-chip-here-tag';
+        tag.textContent = 'here';
+        b.appendChild(tag);
+      }
+      b.addEventListener('click', function () { onPick(m); });
+      return b;
+    }
+    function pickMachineChip(m) {
+      if (m.current) {
+        location.href = '/';
+        return;
+      }
+      if (typeof YomrShell !== 'undefined' && YomrShell.switchMachine) {
+        YomrShell.switchMachine(m.id);
+      }
+      var dlg = document.getElementById('machines-modal');
+      if (dlg && dlg.close) dlg.close();
+    }
+    function fillHomeMachineRow(rows) {
+      var host = document.getElementById('home-machines');
+      if (!host || !rows || !rows.length) return;
+      host.innerHTML = '';
+      rows.forEach(function (m) { host.appendChild(makeMachineChip(m, pickMachineChip)); });
+      host.hidden = false;
+    }
+    function fillApkMachines() {
+      var rows = apkMachineRows();
+      if (!rows || !rows.length) return false;
+      var el = document.getElementById('apk-machine-list');
+      if (el) {
+        el.hidden = false;
+        el.innerHTML = '';
+        var here = document.getElementById('this-bridge-row');
+        var hereLabel = document.getElementById('this-bridge-label');
+        if (here) here.hidden = true;
+        if (hereLabel) hereLabel.hidden = true;
+        rows.forEach(function (m) { el.appendChild(makeMachineChip(m, pickMachineChip)); });
+      }
+      fillHomeMachineRow(rows);
+      return true;
+    }
+    function setHand(side) {
+      side = (side === 'left') ? 'left' : 'right';
+      document.documentElement.dataset.hand = side;
+      try { localStorage.setItem('bridge-hand', side); } catch (e) {}
+      syncPrefs();
+    }
+    function showAndroidWrapperVersion() {
+      var match = /YomRemoteAndroid\/([^\s]+)/.exec(navigator.userAgent || '');
+      var el = document.getElementById('settings-wrapper');
+      if (match && el) {
+        el.hidden = false;
+        el.textContent = 'Android wrapper ' + match[1];
+      }
+    }
+    function wrapChatLinks(root) {
+      root = root || document;
+      var boxes = root.querySelectorAll ? root.querySelectorAll('.bubble-content') : [];
+      if (root.classList && root.classList.contains('bubble-content')) {
+        boxes = [root];
+      }
+      var urlRe = /https?:\/\/[^\s<>"'`]+|www\.[^\s<>"'`]+|(?:[A-Za-z0-9-]+\.)+[A-Za-z]{2,}\/[^\s<>"'`]+/g;
+      Array.prototype.forEach.call(boxes, function (el) {
+        el.querySelectorAll('code').forEach(function (code) {
+          if (code.closest('a')) return;
+          var raw = (code.textContent || '').trim();
+          if (!/^https?:\/\//.test(raw) && !/^www\./i.test(raw)) return;
+          var a = document.createElement('a');
+          a.className = 'chat-link';
+          a.href = /^https?:\/\//i.test(raw) ? raw : ('https://' + raw);
+          a.target = '_blank';
+          a.rel = 'noopener noreferrer';
+          a.textContent = raw;
+          code.parentNode.replaceChild(a, code);
+        });
+        var texts = [];
+        var walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, null);
+        while (walker.nextNode()) texts.push(walker.currentNode);
+        texts.forEach(function (node) {
+          if (!node.parentElement || node.parentElement.closest('a, script')) return;
+          var t = node.nodeValue;
+          urlRe.lastIndex = 0;
+          if (!urlRe.test(t)) return;
+          urlRe.lastIndex = 0;
+          var frag = document.createDocumentFragment();
+          var last = 0;
+          var m;
+          while ((m = urlRe.exec(t))) {
+            if (m.index > last) frag.appendChild(document.createTextNode(t.slice(last, m.index)));
+            var href = m[0];
+            while (href && '.,;:)]'.indexOf(href.charAt(href.length - 1)) !== -1) {
+              href = href.slice(0, -1);
+            }
+            var a = document.createElement('a');
+            a.className = 'chat-link';
+            a.href = /^https?:\/\//i.test(href) ? href : ('https://' + href);
+            a.target = '_blank';
+            a.rel = 'noopener noreferrer';
+            a.textContent = href;
+            frag.appendChild(a);
+            if (href.length < m[0].length) {
+              frag.appendChild(document.createTextNode(m[0].slice(href.length)));
+            }
+            last = m.index + m[0].length;
+          }
+          if (last < t.length) frag.appendChild(document.createTextNode(t.slice(last)));
+          node.parentNode.replaceChild(frag, node);
+        });
+      });
+    }
+    function openChatLink(href) {
+      if (!href || !/^https?:/i.test(href)) return false;
+      try {
+        var u = new URL(href, location.href);
+        var path = (u.pathname || '').toLowerCase();
+        var download = path.slice(-4) === '.apk' || path.indexOf('/downloads') === 0
+            || u.port === '8888' || u.port === '8443';
+        if (!download && u.origin === location.origin) return false;
+      } catch (e) {}
+      if (typeof YomrShell !== 'undefined' && YomrShell.openExternal) {
+        YomrShell.openExternal(href);
+        return true;
+      }
+      window.open(href, '_blank', 'noopener,noreferrer');
+      return true;
+    }
+    document.body && wrapChatLinks(document);
+    document.addEventListener('htmx:afterSwap', function (ev) {
+      wrapChatLinks(ev.target || document);
+    });
+    document.addEventListener('click', function (ev) {
+      var a = ev.target && ev.target.closest ? ev.target.closest('a.chat-link') : null;
+      if (!a) return;
+      if (openChatLink(a.href)) {
+        ev.preventDefault();
+        ev.stopPropagation();
+      }
+    }, true);
+    syncPrefs();
+    showAndroidWrapperVersion();
+    fillApkMachines();
+  </script>
+  <!-- BL-136: machine monitor state — online / busy / offline.
+       Templates seed the class; JS flips it while a turn runs and when
+       the reconnect banner fires (the only real "off" the phone can see). -->
+  <script>
+    function setMachineState(state) {
+      // Unavailable describes the connection; it is not host power state.
+      if (state !== 'online' && state !== 'busy' && state !== 'offline' && state !== 'unavailable') {
+        state = 'online';
+      }
+      var reconnecting = !!(document.getElementById('reconnect-banner') &&
+                            !document.getElementById('reconnect-banner').hidden);
+      document.querySelectorAll('.icon-machine-state').forEach(function (el) {
+        el.classList.remove('state-online', 'state-busy', 'state-offline', 'state-unavailable');
+        el.classList.add('state-' + state);
+        var name = el.getAttribute('data-machine-name') || 'Machine';
+        var label = name + ' ' + (state === 'busy' ? 'active'
+          : state === 'unavailable' ? 'connection unavailable, reconnecting'
+          : state === 'offline' ? (reconnecting ? 'offline, reconnecting' : 'offline')
+          : 'online');
+        el.setAttribute('aria-label', label);
+        el.setAttribute('title', label);
+      });
+      document.querySelectorAll('.home-machine-state').forEach(function (el) {
+        el.textContent = state === 'busy' ? 'active'
+          : state === 'unavailable' ? 'connection unavailable'
+          : state === 'offline' ? (reconnecting ? 'offline, reconnecting' : 'offline')
+          : 'online';
+      });
+    }
+    // Clipboard helpers (BL-037 / BL-170): copy original payload so visual
+    // soft-wrap never mutates pasted commands, paths or URLs. HTTP loopback
+    // and LAN preview are not always a working Clipboard API — fall back to
+    // execCommand, and never claim Copied when both paths fail.
+    function copyPayload(block, pre) {
+      if (block) {
+        var raw = block.getAttribute('data-copy-source');
+        if (raw) {
+          try { return JSON.parse(raw); } catch (e) { return raw; }
+        }
+      }
+      return (pre && pre.textContent) || '';
+    }
+    function copyFallback(t) {
+      var tmp = document.createElement('textarea');
+      tmp.value = t;
+      tmp.setAttribute('readonly', '');
+      tmp.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0';
+      document.body.appendChild(tmp);
+      tmp.focus();
+      tmp.select();
+      tmp.setSelectionRange(0, tmp.value.length);
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      tmp.remove();
+      if (ok) return Promise.resolve();
+      return Promise.reject(new Error('copy failed'));
+    }
+    function copyText(t) {
+      var text = t == null ? '' : String(t);
+      if (navigator.clipboard && window.isSecureContext && navigator.clipboard.writeText) {
+        return navigator.clipboard.writeText(text).catch(function () {
+          return copyFallback(text);
+        });
+      }
+      return copyFallback(text);
+    }
+    function announceCopy(ok, btn) {
+      var status = document.getElementById('copy-status');
+      var old = btn ? (btn.getAttribute('data-copy-label') || btn.textContent) : '';
+      if (btn) btn.setAttribute('data-copy-label', old);
+      if (ok) {
+        if (btn) {
+          btn.textContent = btn.classList.contains('btn-copy') ? '\u2713' : 'Copied';
+          btn.removeAttribute('aria-invalid');
+        }
+        if (status) {
+          status.hidden = true;
+          status.textContent = '';
+          status.removeAttribute('role');
+        }
+      } else {
+        if (btn) {
+          btn.textContent = 'Copy failed';
+          btn.setAttribute('aria-invalid', 'true');
+        }
+        if (status) {
+          status.hidden = false;
+          status.textContent = 'Copy failed';
+          status.setAttribute('role', 'alert');
+        }
+      }
+      if (btn) {
+        setTimeout(function () {
+          btn.textContent = old;
+          btn.removeAttribute('aria-invalid');
+          if (status) {
+            status.hidden = true;
+            status.textContent = '';
+            status.setAttribute('role', 'status');
+          }
+        }, 1600);
+      }
+    }
+    function copyCodeBlock(btn) {
+      var block = btn && btn.closest ? btn.closest('.code-block') : null;
+      var pre = block ? block.querySelector('pre') : null;
+      if (!block && !pre) return;
+      copyText(copyPayload(block, pre)).then(function () {
+        if (btn) btn.setAttribute('data-copied', '1');
+        announceCopy(true, btn.classList.contains('btn-copy-block') ? null : btn);
+        setTimeout(function () { if (btn) btn.removeAttribute('data-copied'); }, 1600);
+      }).catch(function () {
+        announceCopy(false, btn.classList.contains('btn-copy-block') ? null : btn);
+      });
+    }
+  </script>
+  <script src="/static/connection.js?v={{ asset_v }}"></script>
+  <!-- Service worker at /sw.js so scope is the whole origin (installable PWA).
+       Old /static/sw.js only covered /static/ → bookmark, not standalone app. -->
+  <script>
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('/sw.js?v={{ asset_v }}', { scope: '/' })
+        .then(function (reg) {
+          // Drop legacy SW that only controlled /static/
+          navigator.serviceWorker.getRegistrations().then(function (regs) {
+            regs.forEach(function (r) {
+              var src = (r.active && r.active.scriptURL) ||
+                        (r.installing && r.installing.scriptURL) ||
+                        (r.waiting && r.waiting.scriptURL) || '';
+              if (src.indexOf('/static/sw.js') !== -1) {
+                r.unregister();
+              }
+            });
+          });
+          return reg;
+        })
+        .catch(function () {});
+    }
+  </script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

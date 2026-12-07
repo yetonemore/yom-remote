@@ -1,0 +1,8 @@
+# Agent-Bridge runtime dependencies (see pyproject.toml for authoritative pins)
+pyyaml>=6.0
+aiosqlite>=0.20.0
+fastapi>=0.111.0
+uvicorn[standard]>=0.30.0
+jinja2>=3.1.0
+python-multipart>=0.0.9
+websockets>=14.0

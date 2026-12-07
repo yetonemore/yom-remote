@@ -1,0 +1,389 @@
+{
+  "schema": "yom-remote.surfaces.v1",
+  "surfaces": [
+    {
+      "surface_id": "grk",
+      "agent_code": "GRK",
+      "surface_runtime": "Grok Build CLI",
+      "aliases": [
+        "grk-g46",
+        "grok"
+      ],
+      "default_model_identifier": "Grok 4.7",
+      "configured_tool_slug": "grok-4.7",
+      "model_status": "configured"
+    },
+    {
+      "surface_id": "cld-opus",
+      "agent_code": "CLD",
+      "surface_runtime": "Claude Code",
+      "aliases": [
+        "claude-opus",
+        "claude"
+      ],
+      "default_model_identifier": "Opus 5.5",
+      "configured_tool_slug": "claude-opus-5-5",
+      "model_status": "configured"
+    },
+    {
+      "surface_id": "cld-sonnet",
+      "agent_code": "CLD",
+      "surface_runtime": "Claude Code",
+      "aliases": [
+        "claude-sonnet"
+      ],
+      "default_model_identifier": "Sonnet 5",
+      "configured_tool_slug": "claude-sonnet-5",
+      "model_status": "configured"
+    },
+    {
+      "surface_id": "ag-pro",
+      "agent_code": "AG",
+      "surface_runtime": "Antigravity CLI",
+      "aliases": [
+        "ag-g31pro",
+        "agy-pro"
+      ],
+      "default_model_identifier": null,
+      "configured_tool_slug": "gemini-3.1-pro-high",
+      "model_status": "unavailable"
+    },
+    {
+      "surface_id": "ag-flash",
+      "agent_code": "AG",
+      "surface_runtime": "Antigravity CLI",
+      "aliases": [
+        "ag-g38flash",
+        "agy-flash"
+      ],
+      "default_model_identifier": "Gemini 3.8 Flash High",
+      "configured_tool_slug": "gemini-3.8-flash-high",
+      "model_status": "offered"
+    },
+    {
+      "surface_id": "cdx-sol",
+      "agent_code": "CDX",
+      "surface_runtime": "Codex CLI",
+      "aliases": [
+        "codex"
+      ],
+      "default_model_identifier": "GPT 5.6 Sol",
+      "configured_tool_slug": "gpt-5.6-sol",
+      "model_status": "configured"
+    },
+    {
+      "surface_id": "cdx-astra",
+      "agent_code": "CDX",
+      "surface_runtime": "Codex CLI",
+      "aliases": [],
+      "default_model_identifier": "GPT 6 Astra",
+      "configured_tool_slug": "gpt-6-astra",
+      "model_status": "configured"
+    },
+    {
+      "surface_id": "qdr",
+      "agent_code": "QDR",
+      "surface_runtime": "Qoder",
+      "aliases": [
+        "qoder"
+      ],
+      "default_model_identifier": "Qwen 3.8 Max",
+      "configured_tool_slug": "Qwen3.8-Max",
+      "model_status": "configured"
+    },
+    {
+      "surface_id": "qdr-qwen38max",
+      "agent_code": "QDR",
+      "surface_runtime": "Qoder",
+      "aliases": [],
+      "default_model_identifier": "Qwen 3.8 Max",
+      "configured_tool_slug": "Qwen3.8-Max",
+      "model_status": "configured"
+    },
+    {
+      "surface_id": "goose-deepseek",
+      "agent_code": "DS",
+      "surface_runtime": "Goose",
+      "aliases": [],
+      "default_model_identifier": null,
+      "configured_tool_slug": null,
+      "model_status": "configured"
+    },
+    {
+      "surface_id": "goose-kimi",
+      "agent_code": "KIM",
+      "surface_runtime": "Goose",
+      "aliases": [],
+      "default_model_identifier": null,
+      "configured_tool_slug": null,
+      "model_status": "configured"
+    },
+    {
+      "surface_id": "goose-glm",
+      "agent_code": "GLM",
+      "surface_runtime": "Goose",
+      "aliases": [],
+      "default_model_identifier": null,
+      "configured_tool_slug": null,
+      "model_status": "configured"
+    },
+    {
+      "surface_id": "goose-mistral",
+      "agent_code": "MST",
+      "surface_runtime": "Goose",
+      "aliases": [],
+      "default_model_identifier": null,
+      "configured_tool_slug": null,
+      "model_status": "configured"
+    },
+    {
+      "surface_id": "hermes",
+      "agent_code": "GRK",
+      "surface_runtime": "Hermes",
+      "aliases": [],
+      "default_model_identifier": null,
+      "configured_tool_slug": null,
+      "model_status": "read_at_runtime"
+    },
+    {
+      "surface_id": "hermes-coordinator",
+      "agent_code": "GRK",
+      "surface_runtime": "Hermes",
+      "aliases": [
+        "hermes-coordinator"
+      ],
+      "default_model_identifier": null,
+      "configured_tool_slug": null,
+      "model_status": "read_at_runtime"
+    },
+    {
+      "surface_id": "hermes-planner",
+      "agent_code": "GRK",
+      "surface_runtime": "Hermes",
+      "aliases": [],
+      "default_model_identifier": null,
+      "configured_tool_slug": null,
+      "model_status": "read_at_runtime"
+    },
+    {
+      "surface_id": "hermes-librarian",
+      "agent_code": "GRK",
+      "surface_runtime": "Hermes",
+      "aliases": [],
+      "default_model_identifier": null,
+      "configured_tool_slug": null,
+      "model_status": "read_at_runtime"
+    },
+    {
+      "surface_id": "hermes-researcher",
+      "agent_code": "GRK",
+      "surface_runtime": "Hermes",
+      "aliases": [],
+      "default_model_identifier": null,
+      "configured_tool_slug": null,
+      "model_status": "read_at_runtime"
+    },
+    {
+      "surface_id": "hermes-custodian",
+      "agent_code": "GRK",
+      "surface_runtime": "Hermes",
+      "aliases": [],
+      "default_model_identifier": null,
+      "configured_tool_slug": null,
+      "model_status": "read_at_runtime"
+    },
+    {
+      "surface_id": "goose",
+      "agent_code": "GOOSE",
+      "surface_runtime": "Goose CLI",
+      "aliases": [],
+      "default_model_identifier": null,
+      "configured_tool_slug": null,
+      "model_status": "read_at_runtime"
+    },
+    {
+      "surface_id": "gb",
+      "agent_code": "GB",
+      "surface_runtime": "Grok Bot",
+      "aliases": [
+        "grok-bot"
+      ],
+      "default_model_identifier": null,
+      "configured_tool_slug": null,
+      "model_status": "unknown"
+    },
+    {
+      "surface_id": "grk-app",
+      "agent_code": "GRK",
+      "surface_runtime": "Grok mobile app",
+      "aliases": [],
+      "default_model_identifier": null,
+      "configured_tool_slug": null,
+      "model_status": "read_at_runtime"
+    },
+    {
+      "surface_id": "grk-web",
+      "agent_code": "GRK",
+      "surface_runtime": "Grok web",
+      "aliases": [],
+      "default_model_identifier": null,
+      "configured_tool_slug": null,
+      "model_status": "read_at_runtime"
+    },
+    {
+      "surface_id": "cld-code-desktop",
+      "agent_code": "CLD",
+      "surface_runtime": "Claude Code Desktop",
+      "aliases": [],
+      "default_model_identifier": null,
+      "configured_tool_slug": null,
+      "model_status": "read_at_runtime"
+    },
+    {
+      "surface_id": "cld-cowork",
+      "agent_code": "CLD",
+      "surface_runtime": "Claude Cowork",
+      "aliases": [],
+      "default_model_identifier": null,
+      "configured_tool_slug": null,
+      "model_status": "read_at_runtime"
+    },
+    {
+      "surface_id": "cld-desktop",
+      "agent_code": "CLD",
+      "surface_runtime": "Claude Desktop",
+      "aliases": [],
+      "default_model_identifier": null,
+      "configured_tool_slug": null,
+      "model_status": "read_at_runtime"
+    },
+    {
+      "surface_id": "cld-app",
+      "agent_code": "CLD",
+      "surface_runtime": "Claude app",
+      "aliases": [],
+      "default_model_identifier": null,
+      "configured_tool_slug": null,
+      "model_status": "read_at_runtime"
+    },
+    {
+      "surface_id": "cld-web",
+      "agent_code": "CLD",
+      "surface_runtime": "Claude web",
+      "aliases": [],
+      "default_model_identifier": null,
+      "configured_tool_slug": null,
+      "model_status": "read_at_runtime"
+    },
+    {
+      "surface_id": "cdx-desktop",
+      "agent_code": "CDX",
+      "surface_runtime": "Codex Desktop",
+      "aliases": [],
+      "default_model_identifier": null,
+      "configured_tool_slug": null,
+      "model_status": "read_at_runtime"
+    },
+    {
+      "surface_id": "gpt-desktop",
+      "agent_code": "GPT",
+      "surface_runtime": "ChatGPT Desktop",
+      "aliases": [],
+      "default_model_identifier": null,
+      "configured_tool_slug": null,
+      "model_status": "read_at_runtime"
+    },
+    {
+      "surface_id": "gpt-app",
+      "agent_code": "GPT",
+      "surface_runtime": "ChatGPT app",
+      "aliases": [],
+      "default_model_identifier": null,
+      "configured_tool_slug": null,
+      "model_status": "read_at_runtime"
+    },
+    {
+      "surface_id": "gpt-web",
+      "agent_code": "GPT",
+      "surface_runtime": "ChatGPT web",
+      "aliases": [],
+      "default_model_identifier": null,
+      "configured_tool_slug": null,
+      "model_status": "read_at_runtime"
+    },
+    {
+      "surface_id": "gmn-web",
+      "agent_code": "GMN",
+      "surface_runtime": "Gemini web",
+      "aliases": [],
+      "default_model_identifier": null,
+      "configured_tool_slug": null,
+      "model_status": "read_at_runtime"
+    },
+    {
+      "surface_id": "qwn-web",
+      "agent_code": "QWN",
+      "surface_runtime": "Qwen web chat",
+      "aliases": [],
+      "default_model_identifier": null,
+      "configured_tool_slug": null,
+      "model_status": "read_at_runtime"
+    },
+    {
+      "surface_id": "gmn-app",
+      "agent_code": "GMN",
+      "surface_runtime": "Gemini phone app",
+      "aliases": [],
+      "default_model_identifier": null,
+      "configured_tool_slug": null,
+      "model_status": "read_at_runtime"
+    }
+  ],
+  "antigravity_cli_observed": {
+    "absent": [
+      "gemini-3.1-pro-high"
+    ],
+    "offered": [
+      {
+        "tool_slug": "gemini-3.8-flash-high",
+        "model_identifier": "Gemini 3.8 Flash High"
+      },
+      {
+        "tool_slug": "gemini-3.8-flash-medium",
+        "model_identifier": "Gemini 3.8 Flash Medium"
+      },
+      {
+        "tool_slug": "gemini-3.8-flash-low",
+        "model_identifier": "Gemini 3.8 Flash Low"
+      },
+      {
+        "tool_slug": "claude-opus-5-5-high",
+        "model_identifier": "Claude Opus 5.5 High"
+      },
+      {
+        "tool_slug": "claude-opus-5-5-medium",
+        "model_identifier": "Claude Opus 5.5 Medium"
+      },
+      {
+        "tool_slug": "claude-opus-5-5-low",
+        "model_identifier": "Claude Opus 5.5 Low"
+      },
+      {
+        "tool_slug": "claude-sonnet-5-5-high",
+        "model_identifier": "Claude Sonnet 5.5 High"
+      },
+      {
+        "tool_slug": "claude-sonnet-5-5-medium",
+        "model_identifier": "Claude Sonnet 5.5 Medium"
+      },
+      {
+        "tool_slug": "claude-sonnet-5-5-low",
+        "model_identifier": "Claude Sonnet 5.5 Low"
+      },
+      {
+        "tool_slug": "gpt-oss-120b-medium",
+        "model_identifier": "GPT-OSS 120B Medium"
+      }
+    ]
+  }
+}

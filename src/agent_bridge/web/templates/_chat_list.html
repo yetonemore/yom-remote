@@ -1,0 +1,133 @@
+{# Home chat-list region — rendered by index.html on full page loads and by
+   GET /search/chats for live (as-you-type) filtering. Keep both call sites
+   passing the same context so the two paths render identically. #}
+{# Surface-filtered view: a one-tap new-chat strip pins to the top of the
+   filtered list (the operator 2026-08-03). #}
+{% if selected_agent and not show_archived %}
+{# GUI-recovery: the filtered strip opens the SAME modal as the + FAB with the
+   filtered surface prefilled — it must NOT POST /new directly (that skipped
+   the workspace picker and the per-surface machine-session rows). #}
+<div class="new-chat-strip">
+  <button type="button" class="btn-row new-chat-btn"
+          onclick="openNewChatFor('{{ selected_agent }}')">
+    <span class="new-chat-plus" aria-hidden="true">+</span>
+    <span>New {{ agent_labels.get(selected_agent, selected_agent) }} chat</span>
+  </button>
+</div>
+{% endif %}
+{% if conversations %}
+<div class="chat-list">
+  {% for c in conversations %}
+  <div class="chat-row">
+    <a class="chat-row-main" href="/c/{{ c.id }}">
+      <span class="chat-row-title">
+        {% if c.id in warm_ids %}<span class="dot dot-warm" title="warm session hot"></span>{% endif %}
+        {% if c.pinned %}<span class="pin-badge" title="Pinned"><svg class="icon" width="11" height="11" aria-hidden="true"><use href="#icon-pin"/></svg></span>{% endif %}
+        <span class="chat-row-title-text">{{ c.title or "New chat" }}</span>
+      </span>
+      <span class="chat-row-meta">
+        {# BL-100: machine chip dropped — a bridge is one machine, permanently (AB-D44). #}
+        {# BL-098: "Agent" → "Surface" display rename; agent_id stays on the wire. #}
+        {{ agent_labels.get(c.agent_id, c.agent_id) }}
+        {%- if c.agent_session_id %} · attached{% endif %}
+        {%- if c.channel != 'web' %} · {{ c.channel }}{% endif %}
+        · {{ c.updated_at | reltime }}
+      </span>
+    </a>
+    {# BL-047: row actions live behind a ⋮ menu — no naked delete on the list. #}
+    <button type="button" class="btn-icon btn-icon-dim" title="Chat actions"
+            onclick="openModal('row-menu-{{ c.id }}')"><svg class="icon" width="16" height="16" aria-hidden="true"><use href="#icon-dots"/></svg></button>
+  </div>
+  {% endfor %}
+</div>
+{% elif show_archived %}
+<div class="empty-state">
+  <p>No archived chats.</p>
+</div>
+{% elif search_q %}
+<div class="empty-state">
+  <p>No chats match “{{ search_q }}”.</p>
+  <a class="btn-pill" href="{% if selected_agent %}/?agent={{ selected_agent }}{% else %}/{% endif %}">Clear search</a>
+</div>
+{% elif selected_agent %}
+<div class="empty-state">
+  <p>No chats with {{ agent_labels.get(selected_agent, selected_agent) }} yet.</p>
+</div>
+{% else %}
+<div class="empty-state">
+  <p>No chats yet.</p>
+  <button type="button" class="btn-pill" onclick="openModal('new-chat-modal')">Start a chat</button>
+</div>
+{% endif %}
+
+{% for c in conversations %}
+<dialog id="row-menu-{{ c.id }}" class="modal">
+  <div class="modal-head">
+    <h2>{{ c.title or "New chat" }}</h2>
+    <button type="button" class="btn-icon btn-icon-dim" onclick="this.closest('dialog').close()"><svg class="icon" width="16" height="16" aria-hidden="true"><use href="#icon-close"/></svg></button>
+  </div>
+  {# In-place rename: dialog stays open and shows the new name. #}
+  <form method="post" action="/c/{{ c.id }}/rename" class="rename-form"
+        onsubmit="return renameChat(this)">
+    <input type="text" name="title" maxlength="80" required
+           value="{{ c.title }}" placeholder="Chat name">
+    <button type="submit" class="btn-icon" title="Rename" aria-label="Rename">
+      <svg class="icon" width="18" height="18" aria-hidden="true"><use href="#icon-pencil"/></svg>
+    </button>
+  </form>
+  <div class="menu-icon-row" role="toolbar" aria-label="Chat actions">
+    {% if c.pinned %}
+    <form method="post" action="/c/{{ c.id }}/unpin">
+      <button type="submit" class="btn-icon" title="Unpin" aria-label="Unpin">
+        <svg class="icon" width="18" height="18" aria-hidden="true"><use href="#icon-pin"/></svg>
+      </button>
+    </form>
+    {% elif not c.archived %}
+    <form method="post" action="/c/{{ c.id }}/pin">
+      <button type="submit" class="btn-icon" title="Pin to top" aria-label="Pin to top">
+        <svg class="icon" width="18" height="18" aria-hidden="true"><use href="#icon-pin"/></svg>
+      </button>
+    </form>
+    {% endif %}
+    {% if show_archived %}
+    <form method="post" action="/c/{{ c.id }}/unarchive">
+      <button type="submit" class="btn-icon" title="Unarchive" aria-label="Unarchive">
+        <svg class="icon" width="18" height="18" aria-hidden="true"><use href="#icon-archive"/></svg>
+      </button>
+    </form>
+    {% else %}
+    <span class="menu-icon-action">
+      <button type="button" class="btn-icon" title="Archive" aria-label="Archive"
+              onclick="this.hidden=true;this.nextElementSibling.hidden=false;">
+        <svg class="icon" width="18" height="18" aria-hidden="true"><use href="#icon-archive"/></svg>
+      </button>
+      <div class="confirm-row" hidden>
+        <span class="confirm-text">Archive this chat? You can restore it from Archived.</span>
+        <div class="confirm-actions">
+          <form method="post" action="/c/{{ c.id }}/archive" class="inline-form">
+            <button type="submit" class="btn-chip">Yes, archive</button>
+          </form>
+          <button type="button" class="btn-chip"
+                  onclick="var r=this.closest('.confirm-row');r.hidden=true;r.previousElementSibling.hidden=false;">Cancel</button>
+        </div>
+      </div>
+    </span>
+    {% endif %}
+    <button type="button" class="btn-icon btn-icon-danger" title="Delete chat" aria-label="Delete chat"
+            onclick="this.hidden=true;this.nextElementSibling.hidden=false;">
+      <svg class="icon" width="18" height="18" aria-hidden="true"><use href="#icon-trash"/></svg>
+    </button>
+  <div class="confirm-row" hidden>
+    <span class="confirm-text">Delete this chat and its history? This cannot be undone.</span>
+    <div class="confirm-actions">
+      {# BL-097: destructive on top (red fill), Cancel at bottom (thumb-safe). #}
+      <form method="post" action="/c/{{ c.id }}/delete" class="inline-form">
+        <button type="submit" class="btn-chip btn-chip-danger">Yes, delete</button>
+      </form>
+      <button type="button" class="btn-chip"
+              onclick="var r=this.closest('.confirm-row');r.hidden=true;r.previousElementSibling.hidden=false;">Cancel</button>
+    </div>
+  </div>
+  </div>
+</dialog>
+{% endfor %}

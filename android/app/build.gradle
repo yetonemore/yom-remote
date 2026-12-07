@@ -1,0 +1,42 @@
+plugins {
+    id "com.android.application"
+}
+
+android {
+    namespace "com.reducednonsense.yomremote"
+    compileSdk 36
+
+    defaultConfig {
+        applicationId "com.reducednonsense.yomremote"
+        minSdk 26
+        targetSdk 35
+        versionCode 28
+        versionName "0.3.24"
+
+        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+    }
+
+    buildTypes {
+        debug {
+            // Side by side with the installed app. This build must not replace it.
+            applicationIdSuffix ".notify"
+        }
+        release {
+            minifyEnabled false
+            proguardFiles getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro"
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    implementation "androidx.webkit:webkit:1.17.0"
+    implementation "androidx.browser:browser:1.8.0"
+    implementation "androidx.biometric:biometric:1.1.0"
+    implementation "com.squareup.okhttp3:okhttp:3.14.9"
+    testImplementation "junit:junit:4.13.2"
+}

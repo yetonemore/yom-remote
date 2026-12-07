@@ -1,0 +1,82 @@
+{# P0 working instrument — collapsed truth + bounded expanded history.
+   Track B C2/C3: every interactive control is capability-driven. Stop
+   renders ONLY when the actual session's manifest says can_stop; the fence
+   carries run_id + generation so a stale tab can never kill a newer run.
+   Two-tap armed: first tap → red "Stop turn?", 3 s auto-disarm; second tap
+   POSTs /c/{id}/stop. armStop() in chat.html handles accept/refuse:
+   accepted disables, refused re-arms with the reason. Poll-swap survival:
+   rearmStopBubble(). #}
+{# BL-126: themed CSS activity indicator (sparkle / CRT). #}
+{# BL-131: variant rotates per poll render. Guarded because templates
+   hot-reload but Jinja globals only register at process start. #}
+{% set t = turn if turn is defined and turn else {} %}
+{% set gen = t.generation if t.generation is defined else 0 %}
+{% set caps = t.capabilities if t.capabilities is defined and t.capabilities else {} %}
+{% set can_stop = caps.get('can_stop', false) %}
+<span class="turn-anim sp-{{ sparkle_variant() if sparkle_variant is defined else 'ripple' }}" aria-hidden="true"></span>
+<div class="turn-instrument" data-generation="{{ gen }}" data-run-id="{{ t.run_id or '' }}" data-last-seq="{{ t.last_seq if t.last_seq is defined and t.last_seq is not none else 0 }}" data-state="{{ t.semantic_state or 'starting' }}" data-caps='{{ caps | tojson }}'>
+  <div class="turn-poll-text">
+    <div class="turn-state-line">
+      <span class="turn-state">{{ t.state_label or 'Working' }}</span>
+      {%- if t.elapsed_s is defined and t.elapsed_s is not none %}
+      <span class="turn-elapsed">{{ t.elapsed_s | int }}s</span>
+      {%- elif turn_elapsed is defined and turn_elapsed is not none %}
+      <span class="turn-elapsed">{{ turn_elapsed | int }}s</span>
+      {%- endif %}
+      {%- set quiet = t.quiet_s if t.quiet_s is defined and t.quiet_s is not none else turn_quiet %}
+      {%- if quiet is defined and quiet is not none %}
+      <span class="turn-quiet">evidence {{ quiet | int }}s ago</span>
+      {%- endif %}
+      <span class="turn-trn" title="Turn generation">trn {{ gen }}</span>
+    </div>
+    {# Hard warnings stay visible — a stalled / disconnected / orphaned turn
+       must never hide behind an expand. Verbose technical lines (tool,
+       progress, surface·mode·session·gen) move behind the Events expand so
+       the card stays short on the phone; nothing is removed, only relocated. #}
+    {%- if t.wait_kind %}
+    <div class="turn-wait-line">{{ t.wait_detail or t.wait_kind }}</div>
+    {%- endif %}
+    {%- if t.client_disconnected %}
+    <div class="turn-reconnect-line">client disconnected — worker still running</div>
+    {%- endif %}
+    {%- if t.orphan_possible and t.semantic_state == 'interrupted' %}
+    <div class="turn-reconnect-line">interrupted — worker may still be an orphan</div>
+    {%- endif %}
+    {%- if t.orphan_possible and t.semantic_state == 'cancelled' %}
+    <div class="turn-reconnect-line">stopped — descendant cleanup could not be confirmed</div>
+    {%- endif %}
+  </div>
+  {%- if can_stop %}
+  <button type="button" class="btn-stop-bubble" aria-label="Stop turn" data-generation="{{ gen }}" data-run-id="{{ t.run_id or '' }}" onclick="armStop(this)">&#9632;</button>
+  {%- endif %}
+</div>
+{# Events expand is user-sticky. #turn-poll is outerHTML-swapped every 2s,
+   so <details open> cannot live only in this markup — chat.html holds
+   eventsOpen and re-applies it on beforeSwap/afterSwap. Default closed.
+   GUI-recovery: technical detail (tool / progress / id) lives inside this
+   expand. The opening tag below is matched verbatim by chat.html's
+   beforeSwap open-stamp replace — do not reformat it. #}
+<details class="turn-details" data-turn-events>
+  <summary>
+    Events
+    <span class="turn-details-chevron" aria-hidden="true"></span>
+  </summary>
+  <div class="turn-details-body">
+    {# Technical detail behind the expand (GUI-recovery compaction). #}
+    {%- if t.tool_name or t.last_tool_name %}
+    <div class="turn-tool-line">{{ t.tool_name or t.last_tool_name }}{% if t.tool_target or t.last_tool_target %} · {{ t.tool_target or t.last_tool_target }}{% endif %}</div>
+    {%- endif %}
+    {%- if t.progress %}
+    <div class="turn-progress-line">{{ t.progress }}</div>
+    {%- endif %}
+    {%- if t.mode or t.session_id %}
+    <div class="turn-id-line">{% if t.surface %}{{ t.surface }}{% endif %}{% if t.mode %} · {{ t.mode }}{% endif %}{% if t.session_id %} · {{ t.session_id[:8] }}{% endif %} · trn {{ gen }}</div>
+    {%- endif %}
+    {% with events = t.events or [], tail = t.tail %}
+    {% include "_events_body.html" %}
+    {% endwith %}
+  </div>
+  <button type="button" class="events-jump" hidden
+          aria-label="Jump to newest events"
+          onclick="jumpEventsLatest(this)">&#8595;</button>
+</details>

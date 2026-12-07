@@ -1,0 +1,12 @@
+{% if has_earlier and messages %}
+<div id="load-earlier">
+  <button type="button" class="btn-secondary load-earlier-btn"
+          hx-get="/c/{{ conv_id }}/earlier?before_id={{ messages[0].id }}"
+          hx-target="#load-earlier" hx-swap="outerHTML">
+    Load earlier messages
+  </button>
+</div>
+{% endif %}
+{% for m in messages %}
+  {% include "_bubble.html" %}
+{% endfor %}

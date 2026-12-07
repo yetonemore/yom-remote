@@ -1,0 +1,22 @@
+[Unit]
+Description=Yom Remote Agent-Bridge
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=yomremote
+Group=yomremote
+WorkingDirectory=/opt/yom-remote
+NoNewPrivileges=true
+PrivateTmp=true
+UMask=0077
+Environment=NO_COLOR=1
+Environment=PATH=/opt/yom-remote/.venv/bin:/usr/local/bin:/usr/bin:/bin
+EnvironmentFile=/opt/yom-remote/.env
+ExecStart=/opt/yom-remote/.venv/bin/agent-bridge --config /opt/yom-remote/config.yaml --env /opt/yom-remote/.env serve
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

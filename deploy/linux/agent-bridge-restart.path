@@ -1,0 +1,10 @@
+[Unit]
+Description=Watch Yom Remote restart-request marker (Server)
+Documentation=file:///usr/local/lib/yom-remote/README.md
+
+[Path]
+PathExists=/opt/yom-remote/logs/restart-request.json
+Unit=agent-bridge-restart.service
+
+[Install]
+WantedBy=multi-user.target

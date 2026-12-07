@@ -1,0 +1,474 @@
+<!doctype html>
+<html lang="en" data-scheme="dark" data-density="default" data-ui-theme="classic">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark light">
+  <title>YOM</title>
+  <link rel="icon" sizes="16x16 32x32 48x48" href="/static/app/favicon.ico">
+  <link rel="manifest" href="/static/app/manifest.json">
+  <meta name="theme-color" content="#0f1117">
+  <link rel="apple-touch-icon" href="/static/app/icon-192.png">
+  <link rel="stylesheet" href="/static/app/yom-themes/kit/schemes.css">
+  <link rel="stylesheet" href="/static/app/yom-themes/kit/yom-ds.css">
+  <link rel="stylesheet" href="/static/app/yom-themes/kit/app.css">
+  <link rel="stylesheet" href="/static/app/yom-themes/kit/catalogue.css">
+  <link rel="stylesheet" href="/static/app/notices.css">
+  <link rel="stylesheet" id="yom-theme" href="" data-yom-theme>
+  <link rel="stylesheet" href="/static/working-bubble.css">
+  <link rel="stylesheet" href="/static/app/telemetry.css">
+  <!-- boot.js checks the cached appearance against the bundle before painting
+       it; the page cannot fetch the index before first frame, so the bundle's
+       theme keys ride here. tests/test_yom_themes_pin.py fails if this list
+       ever disagrees with the pinned themes-index.json. -->
+  <script src="/static/app/yom-themes/kit/boot.js"
+          data-yom-theme-ids="classic,_fixtures/every-variant"></script>
+  <script src="/static/app/errors.js"></script>
+  <script type="module" src="/static/app/main.js"></script>
+</head>
+<body>
+  <div id="app" class="app" data-view="list">
+    <nav class="nav" aria-label="Sections">
+      <a class="nav-item" id="nav-chats" href="#" aria-current="page">
+        <svg class="ico" aria-hidden="true"><use href="/static/app/yom-themes/kit/icons.svg#nav-list" data-icon="nav-list"></use></svg>
+        <span class="nav-glyph"><span class="nav-glyph-text">☰</span></span><span class="nav-label">Chats</span>
+      </a>
+      <button type="button" class="nav-item" id="nav-files" hidden>
+        <svg class="ico" aria-hidden="true"><use href="/static/app/yom-themes/kit/icons.svg#nav-files" data-icon="nav-files"></use></svg>
+        <span class="nav-glyph"><span class="nav-glyph-text">▤</span></span><span class="nav-label">Files</span>
+      </button>
+      <button type="button" class="nav-item" id="nav-actions" hidden>
+        <svg class="ico" aria-hidden="true"><use href="/static/app/yom-themes/kit/icons.svg#nav-actions" data-icon="nav-actions"></use></svg>
+        <span class="nav-glyph"><span class="nav-glyph-text">⋮</span></span><span class="nav-label">Actions</span>
+      </button>
+      <button type="button" class="nav-item" id="nav-jobs" hidden>
+        <svg class="ico" aria-hidden="true"><use href="/static/app/yom-themes/kit/icons.svg#nav-jobs" data-icon="nav-jobs"></use></svg>
+        <span class="nav-glyph"><span class="nav-glyph-text">⚡</span></span><span class="nav-label">Jobs</span>
+      </button>
+      <a class="nav-item" id="nav-kanban" href="/hq/kanban" hidden>
+        <svg class="ico" aria-hidden="true"><use href="/static/app/yom-themes/kit/icons.svg#nav-kanban" data-icon="nav-kanban"></use></svg>
+        <span class="nav-glyph"><span class="nav-glyph-text">▦</span></span><span class="nav-label">Kanban</span>
+      </a>
+      <button type="button" class="nav-item" id="nav-hq" hidden>
+        <svg class="ico" aria-hidden="true"><use href="/static/app/yom-themes/kit/icons.svg#nav-kanban" data-icon="nav-kanban"></use></svg>
+        <span class="nav-glyph"><span class="nav-glyph-text">🏢</span></span><span class="nav-label">HQ</span>
+      </button>
+      <button type="button" class="nav-item" id="nav-services" aria-haspopup="dialog" hidden>
+        <svg class="ico" aria-hidden="true"><use href="/static/app/yom-themes/kit/icons.svg#nav-list" data-icon="nav-list"></use></svg>
+        <span class="nav-glyph"><span class="nav-glyph-text">☷</span></span><span class="nav-label">Services</span>
+      </button>
+      <div class="nav-spacer"></div>
+      <button type="button" class="nav-item" id="nav-look">
+        <svg class="ico" aria-hidden="true"><use href="/static/app/yom-themes/kit/icons.svg#nav-settings" data-icon="nav-settings"></use></svg>
+        <span class="nav-glyph"><span class="nav-glyph-text">⚙</span></span><span class="nav-label">Look</span>
+      </button>
+    </nav>
+    <section class="pane pane-list" aria-label="Chats">
+      <header class="bar">
+        <h1 class="bar-title" id="machine-name">YOM</h1>
+        <select class="machine-pick" id="machine-pick" aria-label="Machine" hidden></select>
+        <span class="route" id="route" title="How this screen reaches the machine">…</span>
+        <button type="button" class="btn btn-icon" id="btn-settings" aria-label="Appearance"><svg class="ico" aria-hidden="true"><use href="/static/app/yom-themes/kit/icons.svg#nav-settings" data-icon="nav-settings"></use></svg><span class="nav-glyph-text">⚙</span></button>
+      </header>
+      <div class="home-machines" id="home-machines" aria-label="Machines">
+        <button type="button" class="machine-chip machine-chip-here" id="chip-here">
+          <span class="machine-chip-label" id="chip-here-name">YOM</span>
+          <span class="machine-chip-here-tag">here</span>
+        </button>
+        <button type="button" class="machine-chip machine-chip-hq" id="bubble-hq" hidden>
+          <svg class="ico" aria-hidden="true" width="14" height="14" viewBox="0 0 16 16"><path fill="currentColor" d="M1 14h14v1H1v-1zm1-12h5v11H2V2zm6 3h6v8H8V5zm1 1v2h1V6H9zm0 3v2h1V9H9zm3-3v2h1V6h-1zm0 3v2h1V9h-1zM3 3v2h1V3H3zm0 3v2h1V6H3zm0 3v2h1V9H3z"/></svg>
+          <span class="machine-chip-label">HQ</span>
+        </button>
+      </div>
+      <div class="list-tools">
+        <button type="button" class="btn btn-primary" id="btn-new">+ New chat</button>
+        <button type="button" class="btn" id="btn-archived" aria-pressed="false">Archived</button>
+        <button type="button" class="btn" id="btn-files" hidden>Files</button>
+        <button type="button" class="btn" id="btn-actions" hidden>Actions</button>
+        <button type="button" class="btn" id="btn-jobs" hidden>Jobs</button>
+        <a class="btn" id="btn-kanban" href="/hq/kanban" hidden>Kanban</a>
+        <button type="button" class="btn" id="btn-hq" hidden>HQ</button>
+        <button type="button" class="btn" id="btn-services" aria-haspopup="dialog" hidden>Services</button>
+      </div>
+      <div class="search-row" id="search-row" hidden>
+        <input type="search" id="search" placeholder="Search chats" aria-label="Search chats" autocomplete="off">
+      </div>
+      <div class="notice" role="status" aria-live="polite" id="list-notice" hidden></div>
+      <ul class="chat-list" id="chat-list" aria-live="polite"></ul>
+    </section>
+
+    <section class="pane pane-chat" id="pane-chat" aria-label="Chat">
+      <header class="bar">
+        <button type="button" class="btn btn-icon btn-back" id="btn-back" aria-label="Back to chats"><svg class="ico" aria-hidden="true"><use href="/static/app/yom-themes/kit/icons.svg#back" data-icon="back"></use></svg><span class="nav-glyph-text">‹</span></button>
+        <div class="bar-titles">
+          <h2 class="bar-title" id="chat-title">Select a chat</h2>
+          <div class="bar-sub" id="chat-sub" hidden>
+            <span class="chat-title-surface" id="chat-surface"></span>
+            <span id="chat-sub-rest"></span>
+          </div>
+        </div>
+        <button type="button" class="btn btn-icon" id="btn-chat-menu" aria-label="Chat actions" disabled><svg class="ico" aria-hidden="true"><use href="/static/app/yom-themes/kit/icons.svg#more" data-icon="more"></use></svg><span class="nav-glyph-text">⋯</span></button>
+      </header>
+      <div class="telemetry-panel" id="telemetry-panel" hidden>
+        <div class="telemetry-bars" id="telemetry-bars">
+          <div class="telemetry-bar telemetry-bar-context" id="telemetry-context-bar" hidden>
+            <div class="telemetry-bar-info">
+              <span class="telemetry-bar-label">Context</span>
+              <span class="telemetry-bar-pct" id="telemetry-context-pct"></span>
+            </div>
+            <div class="telemetry-bar-track">
+              <div class="telemetry-bar-fill" id="telemetry-context-fill"></div>
+            </div>
+          </div>
+          <div class="telemetry-bar telemetry-bar-limit" id="telemetry-limit-5h" hidden>
+            <div class="telemetry-bar-info">
+              <span class="telemetry-bar-label">5-hour</span>
+              <span class="telemetry-bar-pct" id="telemetry-limit-5h-pct"></span>
+              <span class="telemetry-bar-reset" id="telemetry-limit-5h-reset"></span>
+            </div>
+            <div class="telemetry-bar-track">
+              <div class="telemetry-bar-fill" id="telemetry-limit-5h-fill"></div>
+            </div>
+          </div>
+          <div class="telemetry-bar telemetry-bar-limit" id="telemetry-limit-7d" hidden>
+            <div class="telemetry-bar-info">
+              <span class="telemetry-bar-label">7-day</span>
+              <span class="telemetry-bar-pct" id="telemetry-limit-7d-pct"></span>
+              <span class="telemetry-bar-reset" id="telemetry-limit-7d-reset"></span>
+            </div>
+            <div class="telemetry-bar-track">
+              <div class="telemetry-bar-fill" id="telemetry-limit-7d-fill"></div>
+            </div>
+          </div>
+        </div>
+        <div class="telemetry-dim-line" id="telemetry-dim-line" hidden></div>
+      </div>
+      <div class="messages" id="messages" tabindex="-1">
+        <button type="button" class="btn btn-earlier" id="btn-earlier" hidden>Load earlier</button>
+        <div id="msg-list"></div>
+        <div class="bubble bubble-agent bubble-live" id="live" hidden>
+          <div class="bubble-body" id="live-body"></div>
+          <div class="working" id="working" hidden>Working…</div>
+        </div>
+        <div id="turn-poll" class="turn-poll" hidden></div>
+      </div>
+      <div class="notice" role="status" aria-live="polite" id="chat-notice" hidden></div>
+      <form class="composer" id="composer" autocomplete="off">
+        <div class="attach-list" id="attach-list"></div>
+        <div class="composer-row">
+          <button type="button" class="btn btn-icon btn-attach" id="btn-plus" aria-label="Attach or insert" title="Attach or insert"><svg class="ico" aria-hidden="true"><use href="/static/app/yom-themes/kit/icons.svg#attach" data-icon="attach"></use></svg><span class="nav-glyph-text">+</span></button>
+          <input type="file" id="gallery-input" class="picker-input" name="files" multiple
+                 accept="image/*,.png,.jpg,.jpeg,.gif,.webp,.heic">
+          <input type="file" id="files-input" class="picker-input" name="files" multiple
+                 accept=".txt,.md,.log,.json,.yaml,.yml,.csv,.pdf,.png,.jpg,.jpeg,.gif,.webp,.heic">
+          <input type="file" id="file-input" class="picker-input" multiple hidden>
+          <textarea id="input" rows="1" placeholder="Message" aria-label="Message" disabled></textarea>
+          <button type="button" class="btn btn-icon btn-stop" id="btn-stop" aria-label="Stop" hidden><svg class="ico" aria-hidden="true"><use href="/static/app/yom-themes/kit/icons.svg#stop" data-icon="stop"></use></svg><span class="nav-glyph-text">■</span></button>
+          <button type="submit" class="btn btn-icon btn-send" id="btn-send" aria-label="Send" disabled><svg class="ico" aria-hidden="true"><use href="/static/app/yom-themes/kit/icons.svg#send" data-icon="send"></use></svg><span class="nav-glyph-text">➤</span></button>
+        </div>
+      </form>
+    </section>
+
+    <section class="pane pane-hq" id="pane-hq" aria-label="HQ" hidden>
+      <header class="bar">
+        <button type="button" class="btn btn-icon btn-back" id="btn-back-hq" aria-label="Back to chats">
+          <svg class="ico" aria-hidden="true"><use href="/static/app/yom-themes/kit/icons.svg#back" data-icon="back"></use></svg>
+          <span class="nav-glyph-text">‹</span>
+        </button>
+        <div class="bar-titles">
+          <h2 class="bar-title">HQ</h2>
+        </div>
+        <button type="button" class="btn btn-primary" id="btn-group-chat">Group chat</button>
+      </header>
+      <div class="hq-content" id="hq-content">
+        <div class="notice" role="status" aria-live="polite" id="hq-notice" hidden></div>
+        <div class="hq-loading" id="hq-seats-loading" hidden>Loading seats…</div>
+        <ul class="hq-seat-list" id="hq-seat-list" aria-label="HQ seats"></ul>
+      </div>
+      <form class="composer hq-composer" id="hq-composer" autocomplete="off">
+        <div class="composer-row">
+          <textarea id="hq-input" rows="1" placeholder="Message Coordinator…" aria-label="Message Coordinator"></textarea>
+          <button type="submit" class="btn btn-icon btn-send" id="btn-hq-send" aria-label="Send">
+            <svg class="ico" aria-hidden="true"><use href="/static/app/yom-themes/kit/icons.svg#send" data-icon="send"></use></svg>
+            <span class="nav-glyph-text">➤</span>
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <section class="pane pane-hq-room" id="pane-hq-room" aria-label="HQ room" hidden>
+      <header class="bar">
+        <button type="button" class="btn btn-icon btn-back" id="btn-back-room" aria-label="Back to HQ">
+          <svg class="ico" aria-hidden="true"><use href="/static/app/yom-themes/kit/icons.svg#back" data-icon="back"></use></svg>
+          <span class="nav-glyph-text">‹</span>
+        </button>
+        <div class="bar-titles">
+          <h2 class="bar-title">HQ room</h2>
+          <div class="bar-sub">Group chat</div>
+        </div>
+      </header>
+      <div class="messages hq-room-messages-wrap" id="hq-room-messages-wrap" tabindex="-1">
+        <div class="hq-loading" id="hq-room-loading" hidden>Loading messages…</div>
+        <div class="notice hq-room-error" id="hq-room-notice" hidden>
+          <span id="hq-room-error-text">Failed to load messages.</span>
+          <button type="button" class="btn" id="btn-room-retry">Retry</button>
+        </div>
+        <div class="hq-empty" id="hq-room-empty" hidden>No messages yet in the HQ room. Start a round below.</div>
+        <div id="hq-room-msg-list" class="hq-room-msg-list"></div>
+      </div>
+      <div class="hq-recipient-chips-row" id="hq-recipient-chips-row">
+        <span class="hq-recipients-label">To:</span>
+        <div class="hq-recipient-chips" id="hq-recipient-chips" role="group" aria-label="Recipients">
+          <button type="button" class="chip chip-recipient chip-active" data-recipient="all" aria-pressed="true">All</button>
+        </div>
+      </div>
+      <form class="composer hq-room-composer" id="hq-room-composer" autocomplete="off">
+        <div class="composer-row">
+          <textarea id="hq-room-input" rows="1" placeholder="Message the room…" aria-label="Message the room"></textarea>
+          <button type="submit" class="btn btn-icon btn-send" id="btn-room-send" aria-label="Send">
+            <svg class="ico" aria-hidden="true"><use href="/static/app/yom-themes/kit/icons.svg#send" data-icon="send"></use></svg>
+            <span class="nav-glyph-text">➤</span>
+          </button>
+        </div>
+      </form>
+    </section>
+  </div>
+
+  <dialog id="dlg-services" class="sheet" closedby="any" aria-labelledby="services-title">
+    <form method="dialog" class="sheet-body">
+      <h2 id="services-title">Services</h2>
+      <p class="hint">Available on YOMG. Opens in this window.</p>
+      <ul class="services-list" id="services-list" aria-labelledby="services-title"></ul>
+      <div class="sheet-actions"><button type="submit" value="cancel" class="btn btn-primary">Close</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="dlg-settings" class="sheet" aria-label="Appearance">
+    <form method="dialog" class="sheet-body" id="settings-form">
+      <h2>Appearance</h2>
+      <fieldset class="scope">
+        <legend>Applies to</legend>
+        <label><input type="radio" name="scope" value="default" checked> All machines (default)</label>
+        <label><input type="radio" name="scope" value="machine"> <span id="scope-machine">This machine only</span></label>
+      </fieldset>
+      <div class="field">Theme
+        <div class="theme-grid" id="theme-grid" role="radiogroup" aria-label="Theme"></div>
+        <span class="hint" id="theme-note" hidden></span>
+      </div>
+      <div class="field">Color scheme
+        <div class="scheme-grid" id="scheme-grid" role="radiogroup" aria-label="Color scheme"></div>
+      </div>
+      <label class="field">Font size <output id="font-out">16 px</output>
+        <input type="range" name="font" min="14" max="22" step="1" value="16">
+      </label>
+      <div class="field">Density
+        <div class="seg" role="radiogroup" aria-label="Density">
+          <label><input type="radio" name="density" value="compact"> Compact</label>
+          <label><input type="radio" name="density" value="default" checked> Default</label>
+          <label><input type="radio" name="density" value="comfortable"> Comfortable</label>
+        </div>
+      </div>
+      <div class="field">Toolbar
+        <div class="seg" role="radiogroup" aria-label="Toolbar">
+          <label><input type="radio" name="toolbar" value="top" checked> Top</label>
+          <label><input type="radio" name="toolbar" value="bottom"> Bottom</label>
+          <label><input type="radio" name="toolbar" value="left"> Left</label>
+          <label><input type="radio" name="toolbar" value="right"> Right</label>
+        </div>
+        <span class="hint">Applies to the chat list and conversation. Saved on this device only.</span>
+      </div>
+      <div class="field">Hand
+        <div class="seg" role="radiogroup" aria-label="Hand">
+          <label><input type="radio" name="hand" value="right" checked> Right-handed</label>
+          <label><input type="radio" name="hand" value="left"> Left-handed</label>
+        </div>
+        <span class="hint">Moves Send and menus to that thumb.</span>
+      </div>
+      <div class="field">BTW queue
+        <div class="seg" role="radiogroup" aria-label="BTW queue">
+          <label><input type="radio" name="btw" value="on" checked> On</label>
+          <label><input type="radio" name="btw" value="off"> Off</label>
+        </div>
+        <span class="hint">Queue messages while a turn is running.</span>
+      </div>
+      <div class="field" id="field-list-price">
+        <label class="check-label"><input type="checkbox" name="list_price" id="setting-list-price"> List price, not your bill</label>
+        <span class="hint">Show model id, output tokens, and credits or list-price cost.</span>
+      </div>
+      <div class="field" id="other-hosts-box">Other bridges
+        <ul class="other-hosts-list" id="other-hosts-list"></ul>
+        <div class="inline-field other-host-add">
+          <input type="text" id="other-host-label" maxlength="40" placeholder="Label (optional)" aria-label="Other bridge label" autocomplete="off">
+          <input type="url" id="other-host-url" placeholder="https://… or http://100.x.x.x:8765" aria-label="Other bridge URL" autocomplete="off">
+          <button type="button" class="btn" id="btn-add-host">Add</button>
+        </div>
+        <span class="hint" id="other-hosts-hint">Saved on this device only. Use to hop between machines.</span>
+      </div>
+      <div class="field" id="machine-name-box" hidden>Name of this machine
+        <div class="inline-field">
+          <input type="text" id="machine-name-input" maxlength="40" aria-label="Machine name" autocomplete="off">
+          <button type="button" class="btn" id="btn-machine-name">Save</button>
+        </div>
+        <span class="hint" id="machine-name-hint">Shown in the header and the machine list. Empty = host name.</span>
+      </div>
+      <p class="hint" id="override-hint" hidden>This machine has its own appearance. <button type="button" class="btn btn-link" id="btn-clear-override">Use the default</button></p>
+      <div class="sheet-actions">
+        <a class="btn" href="/hq/kanban" id="link-kanban" hidden>Hermes kanban</a>
+        <a class="btn" href="/" id="link-classic">Classic screens</a>
+        <button type="submit" class="btn btn-primary">Done</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="dlg-new" class="sheet" aria-label="New chat">
+    <form method="dialog" class="sheet-body" id="new-form">
+      <h2>New chat</h2>
+      <div class="agent-list" id="agent-list" role="radiogroup" aria-label="Agent"></div>
+      <label class="field">Title (optional)
+        <input type="text" name="title" maxlength="80">
+      </label>
+      <label class="field" id="field-cwd">Working folder (optional)
+        <select name="cwd" id="new-cwd">
+          <option value="">Default folder</option>
+        </select>
+      </label>
+      <div class="field" id="sessions-box" hidden>Or continue an earlier session
+        <ul class="session-list" id="session-list"></ul>
+      </div>
+      <div class="sheet-actions">
+        <button type="submit" value="ok" class="btn btn-primary">Start</button>
+        <button type="submit" value="cancel" class="btn btn-cancel" formnovalidate>Cancel</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="dlg-plus" class="sheet" aria-label="Attach or insert">
+    <form method="dialog" class="sheet-body">
+      <h2>Add to message</h2>
+      <div class="menu-list">
+        <label class="btn menu-item attach-menu-item" for="gallery-input">Gallery</label>
+        <label class="btn menu-item attach-menu-item" for="files-input">Files</label>
+        <button type="submit" value="templates" class="btn menu-item" data-needs="snippets">Templates</button>
+        <button type="submit" value="bits" class="btn menu-item" data-needs="snippets">Prompt bits</button>
+      </div>
+      <div class="sheet-actions"><button type="submit" value="cancel" class="btn">Close</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="dlg-snippets" class="sheet" aria-label="Snippets">
+    <form method="dialog" class="sheet-body" id="snippets-form">
+      <h2 id="snippets-title">Templates</h2>
+      <p class="hint" id="snippets-hint"></p>
+      <ul class="snippet-list" id="snippet-list"></ul>
+      <div class="notice" role="status" aria-live="polite" id="snippets-notice" hidden></div>
+      <div class="sheet-actions">
+        <button type="button" class="btn" id="btn-snippet-new">+ New</button>
+        <button type="submit" value="cancel" class="btn btn-primary">Close</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="dlg-snippet-edit" class="sheet" aria-label="Edit snippet">
+    <form method="dialog" class="sheet-body" id="snippet-edit-form">
+      <h2 id="snippet-edit-title">New template</h2>
+      <label class="field">Name
+        <input type="text" name="name" maxlength="80" required>
+      </label>
+      <label class="field">Text
+        <textarea name="text" rows="6" required></textarea>
+      </label>
+      <div class="notice" role="status" aria-live="polite" id="snippet-edit-notice" hidden></div>
+      <div class="sheet-actions sheet-actions-wrap">
+        <button type="submit" value="save" class="btn btn-primary" id="btn-snippet-save">Save</button>
+        <button type="button" class="btn btn-danger" id="btn-snippet-delete" hidden>Delete</button>
+        <button type="submit" value="cancel" class="btn btn-cancel" formnovalidate>Cancel</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="dlg-files" class="sheet sheet-tall" aria-label="Files">
+    <form method="dialog" class="sheet-body">
+      <div class="files-head">
+        <button type="button" class="btn btn-icon" id="btn-files-up" aria-label="Up one folder">‹</button>
+        <select id="files-root" aria-label="Workspace"></select>
+      </div>
+      <div class="files-path" id="files-path"></div>
+      <ul class="files-list" id="files-list"></ul>
+      <div class="files-view" id="files-view" hidden>
+        <pre><code id="files-content"></code></pre>
+      </div>
+      <div class="notice" role="status" aria-live="polite" id="files-notice" hidden></div>
+      <div class="sheet-actions sheet-actions-wrap">
+        <button type="button" class="btn" id="btn-files-mention" hidden>Add path to message</button>
+        <button type="submit" value="cancel" class="btn btn-primary">Close</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="dlg-actions" class="sheet" aria-label="Machine actions">
+    <form method="dialog" class="sheet-body">
+      <h2>Actions on <span id="actions-machine">this machine</span></h2>
+      <ul class="action-list" id="action-list"></ul>
+      <div class="action-result" id="action-result" hidden>
+        <div id="action-result-head"></div>
+        <pre><code id="action-output"></code></pre>
+      </div>
+      <div class="notice" role="status" aria-live="polite" id="actions-notice" hidden></div>
+      <div class="sheet-actions"><button type="submit" value="cancel" class="btn btn-primary">Close</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="dlg-jobs" class="sheet sheet-tall" aria-label="Jobs">
+    <div class="jobs-sheet-header">
+      <h2>Long jobs</h2>
+      <button type="button" class="btn btn-primary" id="btn-jobs-close">Close</button>
+    </div>
+    <form method="dialog" class="sheet-body" id="jobs-form">
+      <p class="hint">Runs in the background. Chat stays free. Fixed commands only — no free shell.</p>
+
+      <div class="jobs-main" id="jobs-main-view">
+        <div class="jobs-section" id="jobs-templates-section">
+          <h3 class="section-title">Templates</h3>
+          <ul class="action-list" id="jobs-templates-list"></ul>
+        </div>
+
+        <div class="jobs-section" id="jobs-recent-section">
+          <div class="jobs-list-head">
+            <h3 class="section-title">Recent</h3>
+            <button type="button" class="btn" id="btn-jobs-refresh">Refresh</button>
+          </div>
+          <ul class="action-list jobs-list" id="jobs-list"></ul>
+        </div>
+      </div>
+
+      <div class="job-detail-view" id="job-detail" hidden>
+        <div class="job-detail-head">
+          <button type="button" class="btn btn-icon" id="btn-job-back" aria-label="Back to jobs list">‹</button>
+          <h3 class="job-detail-title" id="job-detail-title">Job details</h3>
+        </div>
+        <div class="job-detail-body" id="job-detail-body"></div>
+      </div>
+
+      <div class="action-result" id="job-result" hidden></div>
+      <div class="notice" role="status" aria-live="polite" id="jobs-notice" hidden></div>
+    </form>
+  </dialog>
+
+  <dialog id="dlg-chat" class="sheet" aria-label="Chat actions">
+    <form method="dialog" class="sheet-body" id="chat-form">
+      <h2 id="chat-menu-title">Chat</h2>
+      <label class="field">Name
+        <input type="text" name="title" maxlength="80">
+      </label>
+      <div class="sheet-actions sheet-actions-wrap">
+        <button type="submit" value="rename" class="btn">Rename</button>
+        <button type="submit" value="pin" class="btn" id="btn-pin">Pin</button>
+        <button type="submit" value="archive" class="btn" id="btn-archive">Archive</button>
+        <button type="submit" value="export" class="btn" id="btn-export" hidden>Export</button>
+        <button type="submit" value="delete" class="btn btn-danger">Delete</button>
+        <button type="submit" value="cancel" class="btn btn-primary">Close</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>

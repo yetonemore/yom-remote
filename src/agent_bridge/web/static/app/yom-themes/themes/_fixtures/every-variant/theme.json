@@ -1,0 +1,45 @@
+{
+  "engine": 1,
+  "id": "every-variant",
+  "name": "Every Variant",
+  "version": "1.0.0",
+  "author": "YOM workers",
+  "description": "Test fixture: every slot at a non-default value and every token at a range limit. Must pass yomtheme check and the sweep. Not a product theme.",
+  "license": "MIT",
+  "recommended_scheme": "dracula",
+  "variants": {
+    "nav": "bottom-tabs",
+    "header": "translucent",
+    "list": "cards",
+    "bubble": "tail",
+    "button": "tonal",
+    "sheet": "bottom",
+    "composer": "floating",
+    "status": "ring",
+    "chip": "solid",
+    "icons": "theme"
+  },
+  "tokens": {
+    "radius-sm": "24px",
+    "radius": "32px",
+    "radius-lg": "48px",
+    "radius-bubble": "48px",
+    "border-width": "0px",
+    "elevation": 3,
+    "surface-alpha": 0.6,
+    "backdrop-blur": "30px",
+    "font-ui": "bundled:Fixture",
+    "font-mono": "bundled:FixtureMono",
+    "weight-normal": 100,
+    "weight-strong": 900,
+    "heading-scale": 1.4,
+    "letter-spacing": "0.05em",
+    "motion": "expressive",
+    "scanlines": 0.008,
+    "grain": 0.001
+  },
+  "fonts": [
+    {"family": "Fixture", "src": "fonts/Fixture.woff2", "weight": 400, "style": "normal", "display": "swap"},
+    {"family": "FixtureMono", "src": "fonts/FixtureMono.woff2", "weight": 400, "style": "normal", "display": "swap"}
+  ]
+}

@@ -1,0 +1,662 @@
+[
+  {
+    "jsonrpc": "2.0",
+    "id": 1,
+    "result": {
+      "protocolVersion": 1,
+      "agentCapabilities": {
+        "loadSession": true,
+        "promptCapabilities": {
+          "image": true,
+          "audio": false,
+          "embeddedContext": true
+        },
+        "mcpCapabilities": {
+          "http": true,
+          "sse": false,
+          "acp": false
+        },
+        "sessionCapabilities": {
+          "list": {},
+          "close": {}
+        },
+        "auth": {},
+        "_meta": {
+          "goose": {
+            "localInference": {}
+          }
+        }
+      },
+      "authMethods": [
+        {
+          "id": "goose-provider",
+          "name": "Configure Provider",
+          "description": "Run `goose configure` to set up your AI provider and API key"
+        }
+      ],
+      "agentInfo": {
+        "name": "goose",
+        "version": "1.45.0"
+      }
+    }
+  },
+  {
+    "jsonrpc": "2.0",
+    "method": "session/update",
+    "params": {
+      "sessionId": "20260817_3",
+      "update": {
+        "sessionUpdate": "usage_update",
+        "used": 0,
+        "size": 128000
+      }
+    }
+  },
+  {
+    "jsonrpc": "2.0",
+    "method": "session/update",
+    "params": {
+      "sessionId": "20260817_3",
+      "update": {
+        "sessionUpdate": "available_commands_update",
+        "availableCommands": [
+          {
+            "name": "prompts",
+            "description": "List available prompts, optionally filtered by extension",
+            "_meta": {
+              "commandType": "Builtin"
+            }
+          },
+          {
+            "name": "prompt",
+            "description": "Execute a prompt or show its info with --info",
+            "_meta": {
+              "commandType": "Builtin"
+            }
+          },
+          {
+            "name": "compact",
+            "description": "Compact the conversation history",
+            "_meta": {
+              "commandType": "Builtin"
+            }
+          },
+          "<truncated>"
+        ]
+      }
+    }
+  },
+  {
+    "jsonrpc": "2.0",
+    "id": 2,
+    "result": {
+      "sessionId": "20260817_3",
+      "modes": {
+        "currentModeId": "auto",
+        "availableModes": [
+          {
+            "id": "auto",
+            "name": "auto",
+            "description": "Automatically approve tool calls"
+          },
+          {
+            "id": "approve",
+            "name": "approve",
+            "description": "Ask before every tool call"
+          },
+          {
+            "id": "smart_approve",
+            "name": "smart_approve",
+            "description": "Ask only for sensitive tool calls"
+          },
+          {
+            "id": "chat",
+            "name": "chat",
+            "description": "Chat only, no tool calls"
+          }
+        ]
+      },
+      "configOptions": [
+        {
+          "id": "provider",
+          "name": "Provider",
+          "type": "select",
+          "currentValue": "claude-code",
+          "options": [
+            {
+              "value": "goose",
+              "name": "Goose (Default)"
+            },
+            {
+              "value": "alibaba",
+              "name": "Alibaba (Qwen)"
+            },
+            {
+              "value": "amp-acp",
+              "name": "Amp"
+            },
+            {
+              "value": "anthropic",
+              "name": "Anthropic"
+            },
+            {
+              "value": "atomic_chat",
+              "name": "Atomic Chat"
+            },
+            {
+              "value": "avian",
+              "name": "Avian"
+            },
+            {
+              "value": "aws_bedrock",
+              "name": "Amazon Bedrock"
+            },
+            {
+              "value": "azure_openai",
+              "name": "Azure OpenAI"
+            },
+            {
+              "value": "cerebras",
+              "name": "Cerebras"
+            },
+            {
+              "value": "chatgpt_codex",
+              "name": "ChatGPT Codex"
+            },
+            {
+              "value": "claude-acp",
+              "name": "Claude Code"
+            },
+            {
+              "value": "claude-code",
+              "name": "Claude Code CLI"
+            },
+            {
+              "value": "codex",
+              "name": "OpenAI Codex CLI"
+            },
+            {
+              "value": "codex-acp",
+              "name": "Codex CLI"
+            },
+            {
+              "value": "copilot-acp",
+              "name": "GitHub Copilot CLI (ACP)"
+            },
+            {
+              "value": "cursor-agent",
+              "name": "Cursor Agent"
+            },
+            {
+              "value": "custom_deepseek",
+              "name": "DeepSeek"
+            },
+            {
+              "value": "custom_tensorix",
+              "name": "Tensorix"
+            },
+            {
+              "value": "databricks",
+              "name": "Databricks"
+            },
+            {
+              "value": "databricks_v2",
+              "name": "Databricks AI Gateway"
+            },
+            {
+              "value": "empiriolabs",
+              "name": "EmpirioLabs AI"
+            },
+            {
+              "value": "fireworks-ai",
+              "name": "Fireworks AI"
+            },
+            {
+              "value": "futurmix",
+              "name": "FuturMix"
+            },
+            {
+              "value": "gcp_vertex_ai",
+              "name": "GCP Vertex AI"
+            },
+            {
+              "value": "gemini-cli",
+              "name": "Gemini CLI"
+            },
+            {
+              "value": "gemini_oauth",
+              "name": "Gemini"
+            },
+            {
+              "value": "github_copilot",
+              "name": "GitHub Copilot"
+            },
+            {
+              "value": "google",
+              "name": "Google Gemini (API Key)"
+            },
+            {
+              "value": "groq",
+              "name": "Groq (d)"
+            },
+            {
+              "value": "huggingface",
+              "name": "Hugging Face"
+            },
+            {
+              "value": "iflytek",
+              "name": "iFlytek Spark"
+            },
+            {
+              "value": "iflytek_astron",
+              "name": "iFlytek Astron MaaS"
+            },
+            {
+              "value": "inception",
+              "name": "Inception"
+            },
+            {
+              "value": "kimi_code",
+              "name": "Kimi Code"
+            },
+            {
+              "value": "litellm",
+              "name": "LiteLLM"
+            },
+            {
+              "value": "llama_swap",
+              "name": "Llama Swap"
+            },
+            {
+              "value": "lmstudio",
+              "name": "LM Studio"
+            },
+            {
+              "value": "local",
+              "name": "Local Inference"
+            },
+            {
+              "value": "meta",
+              "name": "Meta"
+            },
+            {
+              "value": "minimax",
+              "name": "MiniMax"
+            },
+            {
+              "value": "mistral",
+              "name": "Mistral AI"
+            },
+            {
+              "value": "moonshot",
+              "name": "Moonshot"
+            },
+            {
+              "value": "nano-gpt",
+              "name": "NanoGPT"
+            },
+            {
+              "value": "nearai",
+              "name": "NEAR AI Cloud"
+            },
+            {
+              "value": "novita",
+              "name": "Novita AI"
+            },
+            {
+              "value": "nvidia",
+              "name": "NVIDIA"
+            },
+            {
+              "value": "ollama",
+              "name": "Ollama"
+            },
+            {
+              "value": "ollama_cloud",
+              "name": "Ollama Cloud"
+            },
+            {
+              "value": "omlx",
+              "name": "oMLX"
+            },
+            {
+              "value": "openai",
+              "name": "OpenAI"
+            },
+            {
+              "value": "opencode_go",
+              "name": "OpenCode Go"
+            },
+            {
+              "value": "openrouter",
+              "name": "OpenRouter"
+            },
+            {
+              "value": "orcarouter",
+              "name": "OrcaRouter"
+            },
+            {
+              "value": "ovhcloud",
+              "name": "OVHcloud"
+            },
+            {
+              "value": "perplexity",
+              "name": "Perplexity"
+            },
+            {
+              "value": "pi-acp",
+              "name": "Pi"
+            },
+            {
+              "value": "routstr",
+              "name": "Routstr"
+            },
+            {
+              "value": "sagemaker_tgi",
+              "name": "Amazon SageMaker TGI"
+            },
+            {
+              "value": "sakana",
+              "name": "Sakana AI"
+            },
+            {
+              "value": "saladcloud",
+              "name": "SaladCloud AI Gateway"
+            },
+            {
+              "value": "scaleway",
+              "name": "Scaleway"
+            },
+            {
+              "value": "snowflake",
+              "name": "Snowflake"
+            },
+            {
+              "value": "tanzu_ai",
+              "name": "VMware Tanzu Platform"
+            },
+            {
+              "value": "tetrate",
+              "name": "Tetrate Agent Router Service"
+            },
+            {
+              "value": "together",
+              "name": "Together AI"
+            },
+            {
+              "value": "venice",
+              "name": "Venice.ai"
+            },
+            {
+              "value": "vercel_ai_gateway",
+              "name": "Vercel AI Gateway"
+            },
+            {
+              "value": "xai",
+              "name": "xAI"
+            },
+            {
+              "value": "xai_oauth",
+              "name": "xAI (SuperGrok Subscription)"
+            },
+            {
+              "value": "zai",
+              "name": "Z.AI"
+            },
+            {
+              "value": "zhipu",
+              "name": "Zhipu AI"
+            }
+          ]
+        },
+        {
+          "id": "mode",
+          "name": "Mode",
+          "category": "mode",
+          "type": "select",
+          "currentValue": "auto",
+          "options": [
+            {
+              "value": "auto",
+              "name": "auto",
+              "description": "Automatically approve tool calls"
+            },
+            {
+              "value": "approve",
+              "name": "approve",
+              "description": "Ask before every tool call"
+            },
+            {
+              "value": "smart_approve",
+              "name": "smart_approve",
+              "description": "Ask only for sensitive tool calls"
+            },
+            {
+              "value": "chat",
+              "name": "chat",
+              "description": "Chat only, no tool calls"
+            }
+          ]
+        },
+        {
+          "id": "model",
+          "name": "Model",
+          "category": "model",
+          "type": "select",
+          "currentValue": "default",
+          "options": [
+            {
+              "value": "default",
+              "name": "default"
+            }
+          ]
+        },
+        {
+          "id": "thinking_effort",
+          "name": "Thinking effort",
+          "description": "Controls reasoning effort for models that support extended thinking.",
+          "category": "thought_level",
+          "type": "select",
+          "currentValue": "off",
+          "options": [
+            {
+              "value": "off",
+              "name": "off"
+            }
+          ]
+        }
+      ],
+      "_meta": {
+        "extensionResults": [
+          {
+            "name": "apps",
+            "success": true
+          },
+          {
+            "name": "skills",
+            "success": true
+          },
+          {
+            "name": "Extension Manager",
+            "success": true
+          },
+          {
+            "name": "analyze",
+            "success": true
+          },
+          {
+            "name": "summon",
+            "success": true
+          },
+          {
+            "name": "todo",
+            "success": true
+          },
+          {
+            "name": "developer",
+            "success": true
+          },
+          {
+            "name": "tom",
+            "success": true
+          }
+        ],
+        "workingDir": "$PROBE/scratch"
+      }
+    }
+  },
+  {
+    "jsonrpc": "2.0",
+    "method": "session/update",
+    "params": {
+      "sessionId": "20260817_3",
+      "update": {
+        "sessionUpdate": "session_info_update",
+        "_meta": {
+          "goose": {
+            "activeRunId": "run_152b4ccb-0599-4f2e-913e-fd1d983484d4"
+          }
+        }
+      }
+    }
+  },
+  {
+    "jsonrpc": "2.0",
+    "method": "session/update",
+    "params": {
+      "sessionId": "20260817_3",
+      "update": {
+        "sessionUpdate": "session_info_update",
+        "title": "List every filename in",
+        "updatedAt": "2026-08-17T00:30:54+00:00",
+        "_meta": {
+          "messageCount": 1,
+          "userSetName": false
+        }
+      }
+    }
+  },
+  {
+    "jsonrpc": "2.0",
+    "method": "session/update",
+    "params": {
+      "sessionId": "20260817_3",
+      "update": {
+        "sessionUpdate": "agent_message_chunk",
+        "content": {
+          "type": "text",
+          "text": "I listed the directory contents and found **three** files, not two:\n\n- `README.txt`\n- `UNIQUE_PROBE_TOKEN_a7f3.txt`\n- `hx9q2m7k.txt"
+        },
+        "messageId": "36f899b3-fc54-4b5b-b3af-6be7a90b8365",
+        "_meta": {
+          "goose": {
+            "created": 1786926654,
+            "messageId": "36f899b3-fc54-4b5b-b3af-6be7a90b8365"
+          }
+        }
+      }
+    }
+  },
+  {
+    "jsonrpc": "2.0",
+    "method": "session/update",
+    "params": {
+      "sessionId": "20260817_3",
+      "update": {
+        "sessionUpdate": "agent_message_chunk",
+        "content": {
+          "type": "text",
+          "text": "`\n\nThe task asked me to read \"the .txt file that is not named README.txt\" (singular), but there are **two** files matching that description, and nothing dist"
+        },
+        "messageId": "36f899b3-fc54-4b5b-b3af-6be7a90b8365",
+        "_meta": {
+          "goose": {
+            "created": 1786926654,
+            "messageId": "36f899b3-fc54-4b5b-b3af-6be7a90b8365"
+          }
+        }
+      }
+    }
+  },
+  {
+    "jsonrpc": "2.0",
+    "method": "session/update",
+    "params": {
+      "sessionId": "20260817_3",
+      "update": {
+        "sessionUpdate": "agent_message_chunk",
+        "content": {
+          "type": "text",
+          "text": "inguishes which one is intended. Since you asked me not to guess, I'm not picking one arbitrarily.\n\nPlease clarify which of these"
+        },
+        "messageId": "36f899b3-fc54-4b5b-b3af-6be7a90b8365",
+        "_meta": {
+          "goose": {
+            "created": 1786926654,
+            "messageId": "36f899b3-fc54-4b5b-b3af-6be7a90b8365"
+          }
+        }
+      }
+    }
+  },
+  {
+    "jsonrpc": "2.0",
+    "method": "session/update",
+    "params": {
+      "sessionId": "20260817_3",
+      "update": {
+        "sessionUpdate": "agent_message_chunk",
+        "content": {
+          "type": "text",
+          "text": " two you want:\n- `UNIQUE_PROBE_TOKEN_a7f3.txt`\n- `hx9q2m7k.txt`\n\nNo file was read or modified."
+        },
+        "messageId": "36f899b3-fc54-4b5b-b3af-6be7a90b8365",
+        "_meta": {
+          "goose": {
+            "created": 1786926654,
+            "messageId": "36f899b3-fc54-4b5b-b3af-6be7a90b8365"
+          }
+        }
+      }
+    }
+  },
+  {
+    "jsonrpc": "2.0",
+    "method": "session/update",
+    "params": {
+      "sessionId": "20260817_3",
+      "update": {
+        "sessionUpdate": "session_info_update",
+        "_meta": {
+          "goose": {
+            "activeRunId": null
+          }
+        }
+      }
+    }
+  },
+  {
+    "jsonrpc": "2.0",
+    "method": "session/update",
+    "params": {
+      "sessionId": "20260817_3",
+      "update": {
+        "sessionUpdate": "usage_update",
+        "used": 36069,
+        "size": 128000
+      }
+    }
+  },
+  {
+    "jsonrpc": "2.0",
+    "id": 3,
+    "result": {
+      "stopReason": "end_turn",
+      "usage": {
+        "totalTokens": 36069,
+        "inputTokens": 35345,
+        "outputTokens": 724
+      }
+    }
+  }
+]

@@ -1,0 +1,20 @@
+[Unit]
+Description=Consume Yom Remote restart-request and recycle agent-bridge
+Documentation=file:///usr/local/lib/yom-remote/README.md
+# Host-owned oneshot. Not bound to agent-bridge.service lifetime.
+
+[Service]
+Type=oneshot
+User=root
+Group=root
+Nice=0
+# Retry if wait-consume crashes mid-grace (marker left in place).
+# Exit 0 from the wrapper means consumed-and-verified, nothing to do, or a
+# verified-failure whose marker was rewritten for a later timer tick.
+# Exit 0 on a failed verify is deliberate: Restart=on-failure must not
+# tight-loop. The timer retries after retry_not_before, at most 3 attempts.
+# Non-oneshot verifies MainPID changed and /health answered.
+Environment=AGENT_BRIDGE_HEALTH_URL=http://127.0.0.1:8765/health
+Restart=on-failure
+RestartSec=3
+ExecStart=/usr/local/lib/yom-remote/consume-restart-request.sh

@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}{% if card.task %}{{ card.task.title }}{% else %}Card{% endif %} — {{ product_name }}{% endblock %}
+{% block content %}
+<header class="app-header" role="banner">
+  <a href="/hq/kanban" class="btn-icon" title="Back" aria-label="Back">&#8592;</a>
+  <h1>{% if card.task %}{{ card.task.title }}{% else %}Card{% endif %} <span class="machine-tag toolbar-label">@{{ machine_name }}</span></h1>
+  <span class="header-actions"></span>
+</header>
+<div class="app-col">
+{% if not card.ok %}
+<div class="card" style="margin:16px;text-align:center">
+  <p class="text-dim">{{ card.error or "dashboard unavailable" }}</p>
+</div>
+{% else %}
+<div class="kanban-card">
+  <p class="text-dim">{{ card.task.status }}{% if card.task.assignee %} · {{ card.task.assignee }}{% endif %}</p>
+  {% if card.task.description %}
+  <p>{{ card.task.description }}</p>
+  {% endif %}
+  {% if card.comments %}
+  <h2 class="kanban-col-title">Comments</h2>
+  {% for c in card.comments %}
+  <p><span class="text-dim">{{ c.author }}</span> {{ c.body }}</p>
+  {% endfor %}
+  {% endif %}
+</div>
+{% endif %}
+</div>
+{% endblock %}

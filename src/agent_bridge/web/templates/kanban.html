@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Kanban — {{ product_name }}{% endblock %}
+{% block content %}
+<header class="app-header" role="banner">
+  <a href="/" class="btn-icon" title="Back" aria-label="Back">&#8592;</a>
+  <h1>Kanban <span class="machine-tag toolbar-label">@{{ machine_name }}</span></h1>
+  <span class="header-actions"></span>
+</header>
+<div class="app-col">
+{% if not board.available %}
+<div class="card" style="margin:16px;text-align:center">
+  <p class="text-dim">{{ board.error or "dashboard unavailable" }}</p>
+</div>
+{% else %}
+{% for col in board.columns %}
+<section class="kanban-col">
+  <h2 class="kanban-col-title">{{ col.name }}</h2>
+  {% if col.tasks %}
+  {% for t in col.tasks %}
+  <a class="file-row" href="/hq/kanban/{{ t.id }}">
+    <span class="file-name">{{ t.title }}</span>
+    {% if t.assignee %}<span class="file-size">{{ t.assignee }}</span>{% endif %}
+  </a>
+  {% endfor %}
+  {% else %}
+  <p class="text-dim kanban-empty">Empty</p>
+  {% endif %}
+</section>
+{% endfor %}
+{% endif %}
+</div>
+{% endblock %}

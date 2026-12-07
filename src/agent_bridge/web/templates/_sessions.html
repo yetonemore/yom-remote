@@ -1,0 +1,20 @@
+{% if sessions %}
+{% for s in sessions %}
+<form method="post" action="/attach" class="inline-form">
+  <input type="hidden" name="agent_id" value="{{ agent_id }}">
+  <input type="hidden" name="session_id" value="{{ s.session_id }}">
+  <input type="hidden" name="title" value="{{ s.preview[:80] }}">
+  <button type="submit" class="session-row">
+    <span class="session-row-title">{{ s.preview }}</span>
+    <span class="session-row-meta">
+      {{ s.updated_at | reltime }}
+      {%- if s.turns %} · {{ s.turns }} turn{{ "s" if s.turns != 1 }}{% endif %}
+      {%- if s.attached_conv_id %} · <span class="tag-attached">attached</span>{% endif %}
+      {%- if s.active_recently %} · <span class="tag-live">may be open in a TUI</span>{% endif %}
+    </span>
+  </button>
+</form>
+{% endfor %}
+{% else %}
+<p class="text-dim sessions-empty">No sessions found for this project.</p>
+{% endif %}

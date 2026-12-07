@@ -1,0 +1,267 @@
+{
+ "bundle": "0f4839d653db0620dcf981127c3d8b6566205eb6a27060e007af2adb2a87b267",
+ "bundle_version": 1,
+ "catalogue": {
+  "densities": [
+   "compact",
+   "default",
+   "comfortable"
+  ],
+  "font_size": {
+   "default": 16,
+   "max": 22,
+   "min": 14
+  },
+  "icon_ids": [
+   "nav-list",
+   "nav-new",
+   "nav-settings",
+   "nav-files",
+   "nav-actions",
+   "send",
+   "stop",
+   "attach",
+   "back",
+   "more",
+   "pin",
+   "search",
+   "file",
+   "folder",
+   "ok",
+   "warn",
+   "error"
+  ],
+  "layout_slots": [
+   "composer",
+   "nav",
+   "sheet"
+  ],
+  "schemes": [
+   "dark",
+   "light",
+   "dracula",
+   "nord",
+   "solarized",
+   "phosphor",
+   "amber",
+   "xt",
+   "gruvbox",
+   "catppuccin",
+   "tokyo-night",
+   "monokai",
+   "one-dark",
+   "rose-pine"
+  ],
+  "slot_defaults": {
+   "bubble": "classic",
+   "button": "filled",
+   "chip": "soft",
+   "composer": "bar",
+   "header": "solid",
+   "icons": "glyph",
+   "list": "rows",
+   "nav": "top-bar",
+   "sheet": "center",
+   "status": "label"
+  },
+  "slots": {
+   "bubble": [
+    "classic",
+    "tail",
+    "flat",
+    "terminal"
+   ],
+   "button": [
+    "filled",
+    "tonal",
+    "outline",
+    "pill"
+   ],
+   "chip": [
+    "soft",
+    "outline",
+    "solid"
+   ],
+   "composer": [
+    "bar",
+    "floating",
+    "terminal"
+   ],
+   "header": [
+    "solid",
+    "translucent",
+    "large-title",
+    "minimal"
+   ],
+   "icons": [
+    "glyph",
+    "outline",
+    "filled",
+    "theme"
+   ],
+   "list": [
+    "rows",
+    "inset-grouped",
+    "cards",
+    "dense-table"
+   ],
+   "nav": [
+    "top-bar",
+    "bottom-tabs",
+    "side-rail"
+   ],
+   "sheet": [
+    "center",
+    "bottom",
+    "side"
+   ],
+   "status": [
+    "label",
+    "dot",
+    "ring"
+   ]
+  }
+ },
+ "engine": 1,
+ "files": {
+  "kit/app.css": "8576810b16ac534ef765d4a7292d1dc9b033334d7b101a984e2eab5540e39f54",
+  "kit/appearance.global.js": "813c959f42843debc13a4b37d5624d2e6f8f599855dc0f46afa79b29c6334c63",
+  "kit/appearance.js": "8ff689c46ee394e861d56d072f23a745cd32adb62c1d7859f5997c258b296b97",
+  "kit/boot.js": "b3965023dddfb59ea9c5a0941d857e41517c30e0e4ed128d90a25d53c466333c",
+  "kit/catalogue.css": "0ce3486e677f31732cf18b1ac9861a47dd37da2fff97a15eeea906ded60f1c77",
+  "kit/grain.png": "57186e670132b59792d0698def94c282e4a1094c5628b59dbd0072d478056116",
+  "kit/icons.svg": "5d9841a27d8def57b42c897916aa502dd2c18364139d279e33f977b4e9574e83",
+  "kit/schemes.css": "5f840a270c1aae1085f61a572e2d110ab3929a2da32019a1fcbf762de887d5ae",
+  "kit/yom-ds.css": "0104cc69365fe60a0e985dceac44a49d2c3c80984102d6746fc0375fb2c45ac5",
+  "themes/_fixtures/every-variant/LICENSE": "9ec3e004a60d7cbe14644984e69d4bc349112b263170fe61ec51844cceb9e326",
+  "themes/_fixtures/every-variant/README.md": "4ea70970ecc5ce1b93a731412f679112907679835bcbf8d7a1b4cf436f59d7d8",
+  "themes/_fixtures/every-variant/fonts/Fixture.woff2": "1dfebb3474e6d050ab016bd8440db57edc2ce6e6b238a81e1ae161ce7b53f692",
+  "themes/_fixtures/every-variant/fonts/FixtureMono.woff2": "7ef03eec13145dc44d5e0024de409544d01b1313d4f4b4ca006cfc0f8deba162",
+  "themes/_fixtures/every-variant/fonts/LICENSE": "5ee15f20e086da7dfbb7ba34ca51a235e39a039d6cfd48f33a7f8cd81379a5ee",
+  "themes/_fixtures/every-variant/icons.svg": "cc7b1354b3c2e4dfda77be8eb8124be550b6ad8fad8b1b4d334349b224debcde",
+  "themes/_fixtures/every-variant/preview.png": "fbd03063361a5580ae61cd5583bb6b23496c979397a3a0b8b15b653c1ab22ea1",
+  "themes/_fixtures/every-variant/theme.css": "7f193b8ff78fba2a113d97279f9e4ca0a7982aac0326884f147e8873f9ba0f89",
+  "themes/_fixtures/every-variant/theme.json": "9680fc2651bdcd2c654519ed0ce9ba5533ca8f9351f17be21bfaa005d3ae4774",
+  "themes/classic/README.md": "60480a435351493f10e89c1521b4f65cb4fe26e3dc8eab1c2069691faaec6c06",
+  "themes/classic/preview.png": "0e72af280c8bb0ccd371d78d1f0b0f14a4cfd4018f261c6c35865ddfac4faebe",
+  "themes/classic/theme.json": "3b414f21353340b650d4b93012f4a3d351b818824ccc2b6aff802855a6d59af2"
+ },
+ "themes": [
+  {
+   "author": "YOM",
+   "description": "Today's look, expressed as a theme: every slot at its catalogue default and every token at its default, so the shared UI renders exactly as it did before the engine existed. This package is the pixel baseline for the engine.",
+   "files": {
+    "README.md": "60480a435351493f10e89c1521b4f65cb4fe26e3dc8eab1c2069691faaec6c06",
+    "preview.png": "0e72af280c8bb0ccd371d78d1f0b0f14a4cfd4018f261c6c35865ddfac4faebe",
+    "theme.json": "3b414f21353340b650d4b93012f4a3d351b818824ccc2b6aff802855a6d59af2"
+   },
+   "fixture": false,
+   "id": "classic",
+   "key": "classic",
+   "license": "MIT",
+   "name": "Classic",
+   "path": "themes/classic",
+   "recommended_scheme": "dark",
+   "sha256": "4fdedaae30bdac706ec9635001c33f851d4c828e9c42e0f4536ba91705191fe9",
+   "tokens": {
+    "--backdrop-blur": "0px",
+    "--backdrop-blur-filter": "none",
+    "--border-width": "1px",
+    "--ease": "cubic-bezier(0.2, 0, 0, 1)",
+    "--elevation": "0",
+    "--font-mono": "ui-monospace, \"Cascadia Mono\", Consolas, Menlo, monospace",
+    "--font-ui": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif",
+    "--glass-underlay": "none",
+    "--grain": "0",
+    "--heading-scale": "1",
+    "--letter-spacing": "0em",
+    "--motion": "standard",
+    "--motion-base": "200ms",
+    "--motion-fast": "120ms",
+    "--motion-slow": "320ms",
+    "--radius": "12px",
+    "--radius-bubble": "12px",
+    "--radius-lg": "16px",
+    "--radius-sm": "8px",
+    "--scanlines": "0",
+    "--surface-alpha": "1",
+    "--weight-normal": "400",
+    "--weight-strong": "600"
+   },
+   "variants": {
+    "bubble": "classic",
+    "button": "filled",
+    "chip": "soft",
+    "composer": "bar",
+    "header": "solid",
+    "icons": "glyph",
+    "list": "rows",
+    "nav": "top-bar",
+    "sheet": "center",
+    "status": "label"
+   },
+   "version": "1.0.0"
+  },
+  {
+   "author": "YOM workers",
+   "description": "Test fixture: every slot at a non-default value and every token at a range limit. Must pass yomtheme check and the sweep. Not a product theme.",
+   "files": {
+    "LICENSE": "9ec3e004a60d7cbe14644984e69d4bc349112b263170fe61ec51844cceb9e326",
+    "README.md": "4ea70970ecc5ce1b93a731412f679112907679835bcbf8d7a1b4cf436f59d7d8",
+    "fonts/Fixture.woff2": "1dfebb3474e6d050ab016bd8440db57edc2ce6e6b238a81e1ae161ce7b53f692",
+    "fonts/FixtureMono.woff2": "7ef03eec13145dc44d5e0024de409544d01b1313d4f4b4ca006cfc0f8deba162",
+    "fonts/LICENSE": "5ee15f20e086da7dfbb7ba34ca51a235e39a039d6cfd48f33a7f8cd81379a5ee",
+    "icons.svg": "cc7b1354b3c2e4dfda77be8eb8124be550b6ad8fad8b1b4d334349b224debcde",
+    "preview.png": "fbd03063361a5580ae61cd5583bb6b23496c979397a3a0b8b15b653c1ab22ea1",
+    "theme.css": "7f193b8ff78fba2a113d97279f9e4ca0a7982aac0326884f147e8873f9ba0f89",
+    "theme.json": "9680fc2651bdcd2c654519ed0ce9ba5533ca8f9351f17be21bfaa005d3ae4774"
+   },
+   "fixture": true,
+   "id": "every-variant",
+   "key": "_fixtures/every-variant",
+   "license": "MIT",
+   "name": "Every Variant",
+   "path": "themes/_fixtures/every-variant",
+   "recommended_scheme": "dracula",
+   "sha256": "33073aae25d5d986577281cd0e99cb47a5d1651bb8fdc05faadf3dbea4e8b2b0",
+   "tokens": {
+    "--backdrop-blur": "30px",
+    "--backdrop-blur-filter": "blur(30px)",
+    "--border-width": "0px",
+    "--ease": "cubic-bezier(0.34, 1.2, 0.64, 1)",
+    "--elevation": "3",
+    "--font-mono": "yom-bundle-FixtureMono",
+    "--font-ui": "yom-bundle-Fixture",
+    "--glass-underlay": "linear-gradient(var(--bg), var(--bg))",
+    "--grain": "0.001",
+    "--heading-scale": "1.4",
+    "--letter-spacing": "0.05em",
+    "--motion": "expressive",
+    "--motion-base": "320ms",
+    "--motion-fast": "180ms",
+    "--motion-slow": "520ms",
+    "--radius": "32px",
+    "--radius-bubble": "48px",
+    "--radius-lg": "48px",
+    "--radius-sm": "24px",
+    "--scanlines": "0.008",
+    "--surface-alpha": "0.6",
+    "--weight-normal": "100",
+    "--weight-strong": "900"
+   },
+   "variants": {
+    "bubble": "tail",
+    "button": "tonal",
+    "chip": "solid",
+    "composer": "floating",
+    "header": "translucent",
+    "icons": "theme",
+    "list": "cards",
+    "nav": "bottom-tabs",
+    "sheet": "bottom",
+    "status": "ring"
+   },
+   "version": "1.0.0"
+  }
+ ]
+}

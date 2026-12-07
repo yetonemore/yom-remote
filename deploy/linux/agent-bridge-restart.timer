@@ -1,0 +1,16 @@
+[Unit]
+Description=Retry Yom Remote restart-request consume (Server)
+Documentation=file:///usr/local/lib/yom-remote/README.md
+
+[Timer]
+# Backup for PathExists: if the oneshot crashes during the grace sleep,
+# the marker is still on disk and PathExists will not retrigger. This
+# tick is a no-op when no marker exists (consume-once).
+OnBootSec=20s
+OnUnitInactiveSec=20s
+AccuracySec=1s
+Persistent=false
+Unit=agent-bridge-restart.service
+
+[Install]
+WantedBy=timers.target

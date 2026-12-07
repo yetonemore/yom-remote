@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Bridge temporarily unavailable{% endblock %}
+{% block content %}
+<main class="app-col" style="padding: 1rem; overflow: auto">
+  <h1>Bridge temporarily unavailable</h1>
+  <p>{{ error or "The host is still online. This conversation was not sent again." }}</p>
+  <p><a class="btn" href="{{ retry_url }}">Retry</a></p>
+  <p><a href="/">Back</a></p>
+</main>
+{% endblock %}

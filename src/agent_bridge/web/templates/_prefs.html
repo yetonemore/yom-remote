@@ -1,0 +1,133 @@
+{# Appearance prefs. Theme, Color scheme, Font size and Density are the YOM
+   design system's shared controls: they write the kit's 'yom-appearance'
+   store (default + per-machine override), so /app/ on this origin follows the
+   same choice (DESIGN-YOM-DESIGN-SYSTEM §1, BL-186 step 5).
+   Toolbar, hand and the BTW queue are classic-local layout prefs (BL-169,
+   BL-114b: bridge-btw defaults ON).
+   Helpers setAppearanceScope/clearAppearanceOverride/setTheme/setScheme/
+   setDensity/bumpFont/setToolbar/setHand/syncPrefs live in base.html.
+   Chips are plain buttons with their label as real text — no pseudo-element
+   painting (AGENTS.md rule 11). #}
+<div class="settings-section">Appearance</div>
+<div class="settings-row">
+  <span>Applies to</span>
+  <span class="scope-chips" role="group" aria-label="Applies to">
+    <button type="button" class="scope-chip scope-chip-active" data-scope-pick="default"
+            title="All machines (default)" aria-label="All machines (default)" aria-pressed="true"
+            onclick="setAppearanceScope('default')">All machines</button>
+    <button type="button" class="scope-chip" data-scope-pick="machine"
+            title="This machine only" aria-label="This machine only" aria-pressed="false"
+            onclick="setAppearanceScope('machine')">This machine</button>
+  </span>
+</div>
+<div class="settings-row override-hint-row" id="override-hint" hidden>
+  <span class="text-dim">This machine has its own appearance.</span>
+  <button type="button" class="btn-chip" id="btn-clear-override"
+          onclick="clearAppearanceOverride()">Use the default</button>
+</div>
+<div class="settings-row">
+  <span>Theme</span>
+  <span class="theme-chips" role="group" aria-label="Theme">
+    <button type="button" class="theme-chip theme-chip-active" data-ui-theme-pick="classic"
+            title="Classic theme" aria-label="Classic" aria-pressed="true"
+            onclick="setTheme('classic')">Classic</button>
+  </span>
+</div>
+<div class="settings-row settings-row-stack">
+  <span>Color scheme · <span class="scheme-name-label">Dark</span></span>
+  <span class="scheme-chips" role="group" aria-label="Color scheme">
+    <button type="button" class="scheme-chip" data-scheme="dark" title="Dark"
+            aria-label="Dark" aria-pressed="true" onclick="setScheme('dark')"></button>
+    <button type="button" class="scheme-chip" data-scheme="light" title="Light"
+            aria-label="Light" aria-pressed="false" onclick="setScheme('light')"></button>
+    <button type="button" class="scheme-chip" data-scheme="dracula" title="Dracula"
+            aria-label="Dracula" aria-pressed="false" onclick="setScheme('dracula')"></button>
+    <button type="button" class="scheme-chip" data-scheme="nord" title="Nord"
+            aria-label="Nord" aria-pressed="false" onclick="setScheme('nord')"></button>
+    <button type="button" class="scheme-chip" data-scheme="solarized" title="Solarized"
+            aria-label="Solarized" aria-pressed="false" onclick="setScheme('solarized')"></button>
+    <button type="button" class="scheme-chip" data-scheme="phosphor" title="Phosphor"
+            aria-label="Phosphor" aria-pressed="false" onclick="setScheme('phosphor')"></button>
+    <button type="button" class="scheme-chip" data-scheme="amber" title="Amber"
+            aria-label="Amber" aria-pressed="false" onclick="setScheme('amber')"></button>
+    <button type="button" class="scheme-chip" data-scheme="xt" title="IBM XT"
+            aria-label="IBM XT" aria-pressed="false" onclick="setScheme('xt')"></button>
+    <button type="button" class="scheme-chip" data-scheme="gruvbox" title="Gruvbox"
+            aria-label="Gruvbox" aria-pressed="false" onclick="setScheme('gruvbox')"></button>
+    <button type="button" class="scheme-chip" data-scheme="catppuccin" title="Catppuccin"
+            aria-label="Catppuccin" aria-pressed="false" onclick="setScheme('catppuccin')"></button>
+    <button type="button" class="scheme-chip" data-scheme="tokyo-night" title="Tokyo Night"
+            aria-label="Tokyo Night" aria-pressed="false" onclick="setScheme('tokyo-night')"></button>
+    <button type="button" class="scheme-chip" data-scheme="monokai" title="Monokai"
+            aria-label="Monokai" aria-pressed="false" onclick="setScheme('monokai')"></button>
+    <button type="button" class="scheme-chip" data-scheme="one-dark" title="One Dark"
+            aria-label="One Dark" aria-pressed="false" onclick="setScheme('one-dark')"></button>
+    <button type="button" class="scheme-chip" data-scheme="rose-pine" title="Rosé Pine"
+            aria-label="Rosé Pine" aria-pressed="false" onclick="setScheme('rose-pine')"></button>
+  </span>
+</div>
+<p class="settings-hint text-dim">14 color schemes, shared with the YOM app on this address.</p>
+<div class="settings-row">
+  <span>Font size</span>
+  <span class="font-controls">
+    <button type="button" class="btn-chip" title="Smaller" onclick="bumpFont(-1)">A&#8722;</button>
+    <span class="font-size-label text-dim"></span>
+    <button type="button" class="btn-chip" title="Larger" onclick="bumpFont(1)">A+</button>
+  </span>
+</div>
+<div class="settings-row">
+  <span>Density</span>
+  <span class="density-chips" role="group" aria-label="Density">
+    <button type="button" class="density-chip" data-density-pick="compact"
+            title="Compact spacing" aria-label="Compact spacing" aria-pressed="false"
+            onclick="setDensity('compact')">Compact</button>
+    <button type="button" class="density-chip density-chip-active" data-density-pick="default"
+            title="Default spacing" aria-label="Default spacing" aria-pressed="true"
+            onclick="setDensity('default')">Default</button>
+    <button type="button" class="density-chip" data-density-pick="comfortable"
+            title="Comfortable spacing" aria-label="Comfortable spacing" aria-pressed="false"
+            onclick="setDensity('comfortable')">Comfortable</button>
+  </span>
+</div>
+<p class="settings-hint text-dim">Row and list spacing. Touch targets stay at 44 px whatever the density.</p>
+<a class="btn-row" href="/app/" id="open-new-ui">Open new UI</a>
+<div class="settings-row">
+  <span>Toolbar</span>
+  <span class="toolbar-chips" role="group" aria-label="Toolbar placement">
+    <button type="button" class="toolbar-chip" data-toolbar-pick="top"
+            title="Toolbar at the top" aria-label="Toolbar at the top"
+            aria-pressed="true" onclick="setToolbar('top')"><span class="toolbar-chip-face" aria-hidden="true"></span></button>
+    <button type="button" class="toolbar-chip" data-toolbar-pick="bottom"
+            title="Toolbar at the bottom" aria-label="Toolbar at the bottom"
+            aria-pressed="false" onclick="setToolbar('bottom')"><span class="toolbar-chip-face" aria-hidden="true"></span></button>
+    <button type="button" class="toolbar-chip" data-toolbar-pick="left"
+            title="Toolbar on the left" aria-label="Toolbar on the left"
+            aria-pressed="false" onclick="setToolbar('left')"><span class="toolbar-chip-face" aria-hidden="true"></span></button>
+    <button type="button" class="toolbar-chip" data-toolbar-pick="right"
+            title="Toolbar on the right" aria-label="Toolbar on the right"
+            aria-pressed="false" onclick="setToolbar('right')"><span class="toolbar-chip-face" aria-hidden="true"></span></button>
+  </span>
+</div>
+<p class="settings-hint text-dim">Applies to the chat list and the conversation. Saved on this browser/origin only. Composer and Stop stay separate from the toolbar.</p>
+<div class="settings-row">
+  <span>Hand</span>
+  <span class="hand-chips" role="group" aria-label="Handedness">
+    <button type="button" class="hand-chip" data-hand-pick="left"
+            title="Left-handed" aria-label="Left-handed" aria-pressed="false"
+            onclick="setHand('left')">L</button>
+    <button type="button" class="hand-chip hand-chip-active" data-hand-pick="right"
+            title="Right-handed" aria-label="Right-handed" aria-pressed="true"
+            onclick="setHand('right')">R</button>
+  </span>
+</div>
+<p class="settings-hint text-dim">Moves modal controls and the send cluster to that thumb. Default is right-handed.</p>
+<div class="settings-row">
+  <span>BTW queue</span>
+  {% set can_btw = capabilities is defined and capabilities.get('can_btw', false) %}
+  <button type="button" class="btw-toggle"
+          title="{{ 'Queue after the current turn' if can_btw else 'Unavailable for this session' }}"
+          aria-pressed="true" aria-disabled="{{ 'false' if can_btw else 'true' }}"
+          {% if not can_btw %}disabled{% endif %} onclick="toggleBtw()">
+    <span class="btw-toggle-label">On</span>
+  </button>
+</div>

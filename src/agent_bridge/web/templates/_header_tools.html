@@ -1,0 +1,14 @@
+{# Home: gear only. Chat: dots only. Reload/machines live in the modal. #}
+<span class="header-actions">
+  {% if chat_menu %}
+  <button type="button" class="btn-icon" title="Chat menu" aria-label="Chat menu"
+          onclick="openModal('chat-menu-modal')">
+    <svg class="icon" width="16" height="16" aria-hidden="true"><use href="#icon-dots"/></svg>
+  </button>
+  {% else %}
+  <button type="button" class="btn-icon" title="Settings" aria-label="Settings"
+          onclick="openModal('settings-modal')">
+    <svg class="icon" width="16" height="16" aria-hidden="true"><use href="#icon-settings"/></svg>
+  </button>
+  {% endif %}
+</span>

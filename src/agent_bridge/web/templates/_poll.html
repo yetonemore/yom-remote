@@ -1,0 +1,19 @@
+{% for m in messages %}
+  {% include "_bubble.html" %}
+{% endfor %}
+{% if running %}
+<div id="turn-poll" class="turn-poll"
+     hx-get="/c/{{ conv_id }}/new?after_id={{ after_id }}"
+     hx-trigger="every 2s" hx-swap="outerHTML" hx-sync="this:abort">
+  {% include "_working.html" %}
+</div>
+{% elif retry_text %}
+<form class="retry-row" hx-post="/c/{{ conv_id }}/send"
+      hx-target="#messages" hx-swap="beforeend"
+      hx-on::after-request="this.remove()">
+  <input type="hidden" name="text" value="{{ retry_text }}">
+  <button type="submit" class="btn-chip"><svg class="icon" width="14" height="14" aria-hidden="true"><use href="#icon-refresh"/></svg> Retry last message</button>
+</form>
+{% elif edit_text is defined and edit_text %}
+{% include "_edit_last.html" %}
+{% endif %}

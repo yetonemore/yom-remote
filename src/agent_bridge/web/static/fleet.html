@@ -1,0 +1,592 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f1117">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Fleet">
+<link rel="manifest" href="/static/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/static/icon-192.png">
+<link rel="icon" sizes="16x16 32x32 48x48" href="/static/favicon.ico">
+<title>Yom Remote · Fleet</title>
+<style>
+/* BL-140: frontend-only fleet shell. One phone screen for up to five
+   bridges — unified chat list, machine tabs/filter, in-shell reader/writer.
+   No server-side fleet: each bridge stays its own authority; this page is
+   static and every byte of data flows through each bridge's own
+   authenticated machine API. */
+:root{color-scheme:dark;--bg:#0f1117;--panel:#171b24;--panel2:#202633;--text:#e8edf5;--dim:#9aa6b8;--accent:#6c9eff;--good:#66d18f;--warn:#e0b357;--bad:#ff7676;--line:#30394a}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--text);font:16px system-ui,-apple-system,"Segoe UI",sans-serif;
+  padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+  display:flex;flex-direction:column;max-width:900px;margin-inline:auto}
+button,input,select,textarea{font:inherit;color:inherit}
+button{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:9px 13px;cursor:pointer}
+button:active{transform:translateY(1px)}
+button.primary{background:var(--accent);color:#07101f;border-color:var(--accent);font-weight:700}
+button.ghost{background:transparent;border-color:transparent;color:var(--dim);padding:8px 10px}
+button.danger{color:var(--bad)}
+input,select,textarea{width:100%;padding:11px;border-radius:9px;border:1px solid var(--line);background:var(--bg);color:var(--text)}
+a{color:var(--accent)}
+header{display:flex;align-items:center;gap:8px;padding:12px 14px 8px}
+header h1{font-size:1.15rem;margin:0;flex:1}
+header .sub{color:var(--dim);font-size:.85rem;font-weight:400}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding:4px 14px 10px;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{white-space:nowrap;border-radius:999px;font-size:.9rem}
+.tab.active{border-color:var(--accent);background:#263b61}
+.tab .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--dim);margin-right:6px;vertical-align:1px}
+.tab.ok .dot{background:var(--good)}
+.tab.bad .dot{background:var(--bad)}
+.notice{margin:0 14px 8px;padding:10px 12px;border-radius:9px;background:#2a2418;color:var(--warn);font-size:.85rem;line-height:1.35}
+.notice.err{background:#2a2020;color:#ffc4c4}
+.notice[hidden]{display:none}
+.list{flex:1;overflow-y:auto;padding:0 14px 16px;display:flex;flex-direction:column;gap:8px}
+.row{display:flex;gap:10px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;text-align:left;width:100%}
+.row .body{flex:1;min-width:0}
+.row .title{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .meta{display:block;color:var(--dim);font-size:.78rem;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.badge{flex:none;font-size:.72rem;color:var(--dim);border:1px solid var(--line);border-radius:999px;padding:3px 8px;max-width:34%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.badge.err{color:var(--bad);border-color:#5a2f2f}
+.empty{color:var(--dim);text-align:center;padding:34px 12px;line-height:1.5;font-size:.92rem}
+/* chat view */
+.chat{display:none;flex-direction:column;flex:1;min-height:0}
+.chat.open{display:flex}
+.chat-head{display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--line)}
+.chat-head .t{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
+.chat-head .m{color:var(--dim);font-size:.78rem}
+.msgs{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:8px}
+.bubble{max-width:86%;border-radius:12px;padding:9px 12px;font-size:.95rem;line-height:1.45;white-space:pre-wrap;word-break:break-word}
+.bubble.user{align-self:flex-end;background:#263b61}
+.bubble.agent{align-self:flex-start;background:var(--panel);border:1px solid var(--line)}
+.bubble.system{align-self:center;background:transparent;color:var(--dim);font-size:.82rem;text-align:center}
+.bubble .who{display:block;color:var(--dim);font-size:.72rem;margin-bottom:3px}
+.composer{display:flex;gap:8px;padding:10px 14px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
+.composer textarea{flex:1;resize:none;min-height:44px;max-height:140px}
+.runline{display:flex;align-items:center;gap:10px;padding:4px 14px 8px;color:var(--dim);font-size:.8rem}
+.runline[hidden]{display:none}
+/* bottom sheet */
+.modal{position:fixed;inset:0;background:#0009;display:none;align-items:flex-end;justify-content:center;z-index:5}
+.modal.open{display:flex}
+.sheet{background:var(--panel);border:1px solid var(--line);border-radius:16px 16px 8px 8px;padding:18px;width:min(100%,540px);max-height:88dvh;overflow-y:auto}
+.sheet h2{font-size:1rem;margin:0 0 4px}
+.sheet .sub{color:var(--dim);font-size:.82rem;line-height:1.4}
+.sheet label{display:block;color:var(--dim);font-size:.82rem;margin:12px 0 5px}
+.sheet-actions{display:flex;gap:8px;margin-top:16px}
+.sheet-actions button{flex:1}
+.machines{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.mcard{border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:flex;gap:8px;align-items:center}
+.mcard .body{flex:1;min-width:0}
+.mcard .name{font-weight:600}
+.mcard .url{color:var(--dim);font-size:.78rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mcard .st{font-size:.75rem}
+.mcard .st.ok{color:var(--good)}.mcard .st.bad{color:var(--bad)}
+.home-fab{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:4;display:none}
+main.views{display:flex;flex-direction:column;flex:1;min-height:0}
+</style>
+</head>
+<body>
+<main class="views">
+  <!-- ============ list view ============ -->
+  <section id="view-list" style="display:flex;flex-direction:column;flex:1;min-height:0">
+    <header>
+      <h1>Fleet <span class="sub">· <span id="count">0</span> machines</span></h1>
+      <button id="btn-new" title="New chat">＋ Chat</button>
+      <button id="btn-refresh" title="Refresh">↻</button>
+      <button id="btn-manage" title="Manage machines">⚙</button>
+    </header>
+    <nav id="tabs" class="tabs" aria-label="Filter by machine"></nav>
+    <div id="notice" class="notice" hidden></div>
+    <div id="list" class="list"></div>
+  </section>
+
+  <!-- ============ chat view ============ -->
+  <section id="view-chat" class="chat">
+    <div class="chat-head">
+      <button id="chat-back" class="ghost" title="Back">←</button>
+      <div class="t" id="chat-title"></div>
+      <div class="m" id="chat-machine"></div>
+      <button id="chat-open" class="ghost" title="Open on this machine's own UI">↗</button>
+    </div>
+    <div id="msgs" class="msgs"></div>
+    <div id="runline" class="runline" hidden>
+      <span id="runtext">working…</span>
+      <button id="chat-stop" class="danger" style="padding:4px 10px;font-size:.8rem">Stop</button>
+    </div>
+    <form id="composer" class="composer">
+      <textarea id="chat-input" rows="1" placeholder="Message…"></textarea>
+      <button type="submit" class="primary">Send</button>
+    </form>
+  </section>
+</main>
+
+<!-- ============ manage machines sheet ============ -->
+<div id="modal-machines" class="modal" role="dialog" aria-modal="true">
+  <div class="sheet">
+    <h2>Machines</h2>
+    <div class="sub">Up to five bridges, stored only in this browser. Each bridge needs this shell's origin in its <code>BRIDGE_CORS_ORIGINS</code> (not needed for the bridge that serves this page), plus its access token below.</div>
+    <div id="machine-cards" class="machines"></div>
+    <form id="form-machine" style="margin-top:14px;border-top:1px solid var(--line);padding-top:10px">
+      <h2 id="fm-title">Add bridge</h2>
+      <label for="fm-name">Nickname</label>
+      <input id="fm-name" maxlength="40" placeholder="Workstation" required>
+      <label for="fm-url">Bridge URL</label>
+      <input id="fm-url" type="url" inputmode="url" placeholder="https://bridge.example:8765" required>
+      <label for="fm-token">Access token (leave empty for the bridge serving this page)</label>
+      <input id="fm-token" type="password" autocomplete="off" placeholder="BRIDGE_AUTH_TOKEN">
+      <div class="sheet-actions">
+        <button type="button" id="fm-cancel">Cancel</button>
+        <button type="button" id="fm-self">Use this bridge</button>
+        <button type="submit" class="primary">Save</button>
+      </div>
+    </form>
+    <div class="sheet-actions"><button type="button" id="machines-close" class="primary">Done</button></div>
+  </div>
+</div>
+
+<!-- ============ new chat sheet ============ -->
+<div id="modal-new" class="modal" role="dialog" aria-modal="true">
+  <div class="sheet">
+    <h2>New chat</h2>
+    <label for="nc-machine">Machine</label>
+    <select id="nc-machine"></select>
+    <label for="nc-surface">Surface</label>
+    <select id="nc-surface"></select>
+    <label for="nc-title">Title (optional)</label>
+    <input id="nc-title" maxlength="120" placeholder="…">
+    <div class="sheet-actions">
+      <button type="button" id="nc-cancel">Cancel</button>
+      <button type="button" id="nc-go" class="primary">Start</button>
+    </div>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* BL-140 fleet shell — deliberately frontend-only.
+   Registry lives in localStorage; each machine is called through its own
+   authenticated machine API (Bearer token cross-origin, cookie same-origin).
+   No data ever lives on a foreign server; removing a machine here forgets
+   its token too.
+
+   ── localStorage token threat model (ChatGPT review §8) ──
+   Per-machine access tokens are stored in browser localStorage under the
+   key 'agent-bridge-fleet-v1'. This is a deliberate tradeoff for the
+   private pilot: it is simple, transparent, and requires no gateway.
+   RISK: any successful XSS on this page can read all stored tokens and
+   expand compromise from one origin to every bridge in the fleet.
+   MITIGATIONS in force:
+   • Strict CSP served by /fleet (no third-party JS, object-src 'none').
+   • All remote content rendered via textContent/esc() — never innerHTML
+     for untrusted data. notice() uses innerHTML but only with esc()-
+     wrapped values.
+   • Tokens are never displayed after save, never logged, never exported.
+   • 'Forget Machine' (✕) removes the machine entry AND its token from
+     localStorage — there is no separate token store.
+   • CORS allow_credentials=False — cookies never ride cross-origin,
+     so the Bearer header is the only cross-origin proof.
+   FUTURE (v0.11+): same-origin fleet proxy with server-side credentials,
+   or short-lived scoped tokens (see HANDOFF-CHATGPT-v0.10-fleet-arch).
+*/
+const KEY = "agent-bridge-fleet-v1";
+const MAX_MACHINES = 5;
+const FETCH_TIMEOUT_MS = 8000;
+
+const $ = (id) => document.getElementById(id);
+const selfOrigin = location.origin.replace(/\/$/, "");
+
+let machines = [];        // [{id,name,url,token}]
+let selected = "all";     // tab filter: "all" | machine id
+let meta = new Map();     // machine id -> {ok, error, machine:{...}}
+let records = [];         // [{...conversation, machineId}]
+let chat = null;          // {machineId, convId, poll, lastId, running}
+let refreshing = false;   // in-flight guard — no overlapping refreshAll (ChatGPT §7)
+let polling = false;      // in-flight guard — no overlapping pollOnce (ChatGPT §7)
+
+/* ---------------- persistence ---------------- */
+function load() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(KEY) || "[]");
+    machines = Array.isArray(raw)
+      ? raw.filter((m) => m && m.url && m.name).slice(0, MAX_MACHINES)
+      : [];
+  } catch { machines = []; }
+}
+function save() { localStorage.setItem(KEY, JSON.stringify(machines.slice(0, MAX_MACHINES))); }
+
+/* ---------------- helpers ---------------- */
+function esc(s) {
+  return String(s ?? "").replace(/[&<>"']/g,
+    (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+function originOf(url) { return new URL(url).origin.replace(/\/$/, ""); }
+function isSelf(m) { return m.url === selfOrigin; }
+function relTime(iso) {
+  if (!iso) return "";
+  const t = Date.parse(iso.length === 19 ? iso + "Z" : iso);
+  if (Number.isNaN(t)) return iso;
+  const d = (Date.now() - t) / 1000;
+  if (d < 60) return "just now";
+  if (d < 3600) return Math.floor(d / 60) + "m ago";
+  if (d < 86400) return Math.floor(d / 3600) + "h ago";
+  if (d < 604800) return Math.floor(d / 86400) + "d ago";
+  return new Date(t).toLocaleDateString();
+}
+function notice(text, kind) {
+  const el = $("notice");
+  el.innerHTML = text || "";
+  el.classList.toggle("err", kind === "err");
+  el.hidden = !text;
+}
+
+/* ---------------- API layer ---------------- */
+async function api(m, path, opts = {}) {
+  const headers = Object.assign({}, opts.headers || {});
+  if (m.token) headers["Authorization"] = "Bearer " + m.token;
+  if (opts.body !== undefined) headers["Content-Type"] = "application/json";
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), opts.timeout || FETCH_TIMEOUT_MS);
+  try {
+    const resp = await fetch(m.url + path, {
+      method: opts.method || "GET",
+      headers, body: opts.body, signal: ctl.signal,
+      // Same-origin cookies ride along automatically; cross-origin we never
+      // send credentials — the Bearer header is the only cross-origin proof.
+    });
+    if (resp.status === 401) {
+      const err = new Error(isSelf(m) ? "Login required — open this bridge once and unlock it."
+                                      : "Token missing or wrong for this machine.");
+      err.code = 401;
+      throw err;
+    }
+    if (!resp.ok) throw new Error("HTTP " + resp.status);
+    return await resp.json();
+  } catch (e) {
+    if (e.code === 401) throw e;
+    if (e.name === "AbortError") throw new Error("timeout");
+    // Network/CORS failures surface as TypeError in fetch.
+    if (e instanceof TypeError) {
+      throw new Error(isSelf(m) ? "unreachable"
+        : "unreachable — check the URL, and set BRIDGE_CORS_ORIGINS on that bridge to include this shell's origin");
+    }
+    throw e;
+  }
+}
+
+async function fetchMachine(m) {
+  const st = { ok: false, error: "", machine: null };
+  try {
+    st.machine = await api(m, "/api/v1/machine");
+    st.convs = (await api(m, "/api/v1/conversations")).conversations || [];
+    st.ok = true;
+  } catch (e) { st.error = e.message; st.convs = []; }
+  meta.set(m.id, st);
+}
+
+async function refreshAll() {
+  if (refreshing) return;            // no overlapping refreshes (ChatGPT §7)
+  refreshing = true;
+  try {
+    meta.clear();
+    await Promise.all(machines.map(fetchMachine));
+    records = [];
+    for (const m of machines) {
+      const st = meta.get(m.id);
+      for (const c of st.convs || []) records.push(Object.assign({ machineId: m.id }, c));
+    }
+    records.sort((a, b) => String(b.updated_at || b.created_at || "")
+      .localeCompare(String(a.updated_at || a.created_at || "")));
+    renderTabs(); renderList(); buildNotices();
+  } finally { refreshing = false; }
+}
+
+/* ---------------- rendering: list ---------------- */
+function renderTabs() {
+  let html = `<button class="tab ${selected === "all" ? "active" : ""}" data-id="all">All</button>`;
+  for (const m of machines) {
+    const st = meta.get(m.id) || {};
+    html += `<button class="tab ${selected === m.id ? "active " : ""}${st.ok ? "ok" : "bad"}"
+      data-id="${esc(m.id)}"><i class="dot"></i>${esc(m.name)}</button>`;
+  }
+  $("tabs").innerHTML = html;
+  $("count").textContent = String(machines.length);
+  $("tabs").querySelectorAll("[data-id]").forEach((b) => {
+    b.onclick = () => { selected = b.dataset.id; renderTabs(); renderList(); };
+  });
+}
+
+function buildNotices() {
+  const problems = [];
+  for (const m of machines) {
+    const st = meta.get(m.id);
+    if (st && !st.ok) problems.push(`<strong>${esc(m.name)}:</strong> ${esc(st.error)}`);
+  }
+  if (!machines.length) {
+    notice(`No machines yet — open <strong>⚙ Manage</strong> and add this bridge (one tap) or up to five remote ones.`);
+    return;
+  }
+  notice(problems.join("<br>"), problems.length ? "err" : "");
+}
+
+function renderList() {
+  const visible = records.filter((r) => selected === "all" || r.machineId === selected);
+  const el = $("list");
+  if (!visible.length) {
+    el.innerHTML = `<div class="empty">${machines.length
+      ? "No chats on this filter yet."
+      : "Add a machine to see its chats here."}</div>`;
+    return;
+  }
+  // AB-D53: machine badge shown ONLY in the All tab — rows come from
+  // multiple hosts there, so the marker is meaningful. Per-machine tabs
+  // hide it as redundant (every row is the same machine). Single-machine
+  // UI never shows it (AB-D44).
+  const showMachine = selected === "all";
+  el.innerHTML = visible.map((c) => {
+    const m = machines.find((x) => x.id === c.machineId) || { name: "?" };
+    return `<button class="row" data-conv="${esc(c.id)}" data-machine="${esc(c.machineId)}">
+      <span class="body">
+        <span class="title">${esc(c.title || "New chat")}</span>
+        <span class="meta">${esc(c.agent_id || "surface")} · ${relTime(c.updated_at || c.created_at)}</span>
+      </span>
+      ${showMachine ? `<span class="badge">${esc(m.name)}</span>` : ""}
+    </button>`;
+  }).join("");
+  el.querySelectorAll("[data-conv]").forEach((b) => {
+    b.onclick = () => openChat(b.dataset.machine, b.dataset.conv);
+  });
+}
+
+/* ---------------- chat view ---------------- */
+function machineOf(id) { return machines.find((m) => m.id === id); }
+
+async function openChat(machineId, convId) {
+  const m = machineOf(machineId);
+  if (!m) return;
+  chat = { machineId, convId, poll: null, lastId: 0, running: false };
+  $("view-list").style.display = "none";
+  $("view-chat").classList.add("open");
+  $("chat-machine").textContent = m.name;
+  $("msgs").innerHTML = "";
+  try {
+    const data = await api(m, "/api/v1/conversations/" + encodeURIComponent(convId));
+    $("chat-title").textContent = (data.conversation || {}).title || "New chat";
+    $("chat-open").onclick = () => window.open(m.url + "/c/" + encodeURIComponent(convId), "_blank", "noopener");
+    for (const msg of data.messages || []) appendMsg(msg);
+    chat.lastId = (data.messages || []).reduce((a, x) => Math.max(a, x.id), 0);
+    chat.running = !!data.running;
+    syncRunline(); startPolling();
+  } catch (e) {
+    $("chat-title").textContent = "Error";
+    appendSys(e.message);
+  }
+}
+
+function closeChat() {
+  if (chat && chat.poll) clearInterval(chat.poll);
+  chat = null;
+  $("view-chat").classList.remove("open");
+  $("view-list").style.display = "flex";
+  refreshAll();
+}
+
+function appendMsg(msg) {
+  const el = document.createElement("div");
+  el.className = "bubble " + (msg.role === "user" ? "user" : msg.role === "system" ? "system" : "agent");
+  el.textContent = msg.content;  // escaped by construction — never innerHTML
+  $("msgs").appendChild(el);
+  $("msgs").scrollTop = $("msgs").scrollHeight;
+}
+function appendSys(text) {
+  const el = document.createElement("div");
+  el.className = "bubble system";
+  el.textContent = text;
+  $("msgs").appendChild(el);
+}
+
+function syncRunline() {
+  $("runline").hidden = !chat || !chat.running;
+  $("runtext").textContent = "working…";
+}
+
+function startPolling() {
+  if (chat.poll) clearInterval(chat.poll);
+  chat.poll = setInterval(pollOnce, 2000);
+}
+async function pollOnce() {
+  if (!chat || polling) return;       // no overlapping polls (ChatGPT §7)
+  polling = true;
+  try {
+    const m = machineOf(chat.machineId);
+    if (!m) return;
+    const data = await api(m,
+      "/api/v1/conversations/" + encodeURIComponent(chat.convId) +
+      "/messages?after_id=" + chat.lastId, { timeout: 6000 });
+    for (const msg of data.messages || []) {
+      appendMsg(msg);
+      chat.lastId = Math.max(chat.lastId, msg.id);
+    }
+    chat.running = !!data.running;
+    syncRunline();
+  } catch { /* transient — next tick retries */ }
+  finally { polling = false; }
+}
+
+$("chat-back").onclick = closeChat;
+$("chat-stop").onclick = async () => {
+  if (!chat) return;
+  const m = machineOf(chat.machineId);
+  try { await api(m, "/api/v1/conversations/" + encodeURIComponent(chat.convId) + "/stop", { method: "POST" }); }
+  catch (e) { appendSys("stop failed: " + e.message); }
+};
+$("composer").onsubmit = async (e) => {
+  e.preventDefault();
+  if (!chat) return;
+  const m = machineOf(chat.machineId);
+  const text = $("chat-input").value.trim();
+  if (!text || !m) return;
+  $("chat-input").value = "";
+  appendMsg({ role: "user", content: text });
+  chat.running = true; syncRunline();
+  try {
+    await api(m, "/api/v1/conversations/" + encodeURIComponent(chat.convId) + "/messages",
+      { method: "POST", body: JSON.stringify({ text }) });
+  } catch (err) {
+    appendSys("send failed: " + err.message);
+    chat.running = false; syncRunline();
+  }
+};
+
+/* ---------------- manage machines sheet ---------------- */
+let editingId = null;
+
+function renderMachineCards() {
+  const el = $("machine-cards");
+  if (!machines.length) { el.innerHTML = ""; return; }
+  el.innerHTML = machines.map((m) => {
+    const st = meta.get(m.id) || {};
+    return `<div class="mcard">
+      <span class="body">
+        <span class="name">${esc(m.name)}</span>
+        <span class="url">${esc(m.url)}${isSelf(m) ? " · this bridge" : ""}${m.token ? "" : isSelf(m) ? "" : " · no token"}</span>
+      </span>
+      <span class="st ${st.ok ? "ok" : "bad"}">${st.ok ? "online" : esc(st.error || "unknown")}</span>
+      <button class="ghost" data-edit="${esc(m.id)}" title="Edit">✎</button>
+      <button class="ghost danger" data-del="${esc(m.id)}" title="Remove">✕</button>
+    </div>`;
+  }).join("");
+  el.querySelectorAll("[data-edit]").forEach((b) => { b.onclick = () => startEdit(b.dataset.edit); });
+  el.querySelectorAll("[data-del]").forEach((b) => {
+    b.onclick = () => { machines = machines.filter((x) => x.id !== b.dataset.del); save(); renderMachineCards(); refreshAll(); };
+  });
+}
+
+function startEdit(id) {
+  const m = machineOf(id);
+  if (!m) return;
+  editingId = id;
+  $("fm-title").textContent = "Edit bridge";
+  $("fm-name").value = m.name; $("fm-url").value = m.url; $("fm-token").value = m.token || "";
+}
+function resetForm() {
+  editingId = null;
+  $("fm-title").textContent = "Add bridge";
+  $("form-machine").reset();
+}
+
+$("btn-manage").onclick = () => {
+  resetForm(); renderMachineCards();
+  $("modal-machines").classList.add("open");
+};
+$("machines-close").onclick = $("fm-cancel").onclick = () => {
+  $("modal-machines").classList.remove("open"); resetForm();
+};
+$("modal-machines").onclick = (e) => { if (e.target === $("modal-machines")) { $("modal-machines").classList.remove("open"); resetForm(); } };
+
+$("fm-self").onclick = () => {
+  $("fm-name").value = $("fm-name").value || "This machine";
+  $("fm-url").value = selfOrigin;
+  $("fm-token").value = "";
+};
+
+$("form-machine").onsubmit = async (e) => {
+  e.preventDefault();
+  let url;
+  try { url = originOf($("fm-url").value.trim()); }
+  catch { alert("Enter a valid http(s) bridge URL."); return; }
+  if (!/^https?:$/.test(new URL(url).protocol)) { alert("Only http(s) URLs are allowed."); return; }
+  const name = $("fm-name").value.trim();
+  const token = $("fm-token").value.trim();
+  if (editingId) {
+    const m = machineOf(editingId);
+    if (m) { m.name = name; m.url = url; m.token = token; }
+  } else {
+    if (machines.some((x) => x.url === url)) { alert("That bridge is already registered."); return; }
+    if (machines.length >= MAX_MACHINES) { alert("Fleet is full — five machines max."); return; }
+    machines.push({ id: crypto.randomUUID(), name, url, token });
+  }
+  save(); resetForm(); renderMachineCards();
+  await refreshAll(); renderMachineCards();
+};
+
+/* ---------------- new chat sheet ---------------- */
+function fillSurfacePicker() {
+  const sel = $("nc-machine");
+  sel.innerHTML = machines.filter((m) => (meta.get(m.id) || {}).ok)
+    .map((m) => `<option value="${esc(m.id)}">${esc(m.name)}</option>`).join("");
+  fillSurfaces();
+}
+function fillSurfaces() {
+  const m = machineOf($("nc-machine").value);
+  const st = m && meta.get(m.id);
+  const surfaces = (st && st.machine && st.machine.surfaces) || [];
+  $("nc-surface").innerHTML = surfaces
+    .map((s) => `<option value="${esc(s.id)}">${esc(s.label)}${s.live ? "" : " (unavailable)"}</option>`)
+    .join("");
+}
+$("nc-machine").onchange = fillSurfaces;
+$("btn-new").onclick = () => {
+  fillSurfacePicker();
+  if (!$("nc-machine").options.length) {
+    alert("No online machines — add one first (⚙), and make sure this page is served by a bridge you can reach.");
+    return;
+  }
+  $("nc-title").value = "";
+  $("modal-new").classList.add("open");
+};
+$("nc-cancel").onclick = () => $("modal-new").classList.remove("open");
+$("modal-new").onclick = (e) => { if (e.target === $("modal-new")) $("modal-new").classList.remove("open"); };
+$("nc-go").onclick = async () => {
+  const m = machineOf($("nc-machine").value);
+  const agentId = $("nc-surface").value;
+  if (!m || !agentId) return;
+  try {
+    const conv = await api(m, "/api/v1/conversations", {
+      method: "POST",
+      body: JSON.stringify({ agent_id: agentId, title: $("nc-title").value.trim() }),
+    });
+    $("modal-new").classList.remove("open");
+    await refreshAll();
+    openChat(m.id, conv.id);
+  } catch (e) { alert("Could not start the chat: " + e.message); }
+};
+
+/* ---------------- boot ---------------- */
+$("btn-refresh").onclick = () => refreshAll();
+load();
+if (!machines.length) { $("modal-machines").classList.add("open"); }
+refreshAll();
+setInterval(() => {
+  if (document.hidden) return;       // pause background refresh when tab hidden (ChatGPT §7)
+  if (!chat && !$("modal-machines").classList.contains("open")) refreshAll();
+}, 30000);
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden && !chat && !$("modal-machines").classList.contains("open")) refreshAll();
+});
+if ("serviceWorker" in navigator) { navigator.serviceWorker.register("/sw.js", { scope: "/" }).catch(() => {}); }
+</script>
+</body>
+</html>
