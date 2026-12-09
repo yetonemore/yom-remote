@@ -1,4 +1,4 @@
-"""CLI surface metadata for Yom Remote.
+"""CLI surface metadata for YOM Remote.
 
 BRIDGE_SURFACE_ROSTER can select an operator-owned JSON registry.
 Otherwise the package uses identity/surfaces.json.

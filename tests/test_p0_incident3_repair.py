@@ -32,11 +32,11 @@ async def test_persist_then_reap_writes_agy_reply_before_reap():
         "event": "result",
         "result": {
             "status": "SUCCESS",
-            "response": "AG: Loaded Yom Remote and finished the gate.",
+            "response": "AG: Loaded YOM Remote and finished the gate.",
         },
     })
     await persist_then_reap(handle, stdout, "agy", persist)
-    assert order == ["AG: Loaded Yom Remote and finished the gate."]
+    assert order == ["AG: Loaded YOM Remote and finished the gate."]
     assert handle.reaped is True
 
 

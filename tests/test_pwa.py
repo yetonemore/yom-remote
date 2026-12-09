@@ -20,8 +20,8 @@ def test_manifest_served(config):
         assert r.status_code == 200
         assert "application/manifest+json" in r.headers["content-type"]
         body = r.json()
-        assert body["name"] == "Yom Remote"
-        assert body["short_name"] == "Yom Remote"
+        assert body["name"] == "YOM Remote"
+        assert body["short_name"] == "YOM Remote"
         assert body["start_url"] == "/"
         assert body["scope"] == "/"
         assert body["display"] == "standalone"
@@ -126,7 +126,7 @@ def test_manifest_meta_tags_in_html(config):
         assert 'rel="apple-touch-icon"' in html
         assert "icon-192.png" in html
         assert "apple-mobile-web-app-capable" in html
-        assert 'apple-mobile-web-app-title" content="Yom Remote"' in html
+        assert 'apple-mobile-web-app-title" content="YOM Remote"' in html
         assert "/sw.js" in html
         # Cache-bust query so phones do not keep half-styled shells.
         # Login shell only loads CSS (no htmx); authenticated pages load both.

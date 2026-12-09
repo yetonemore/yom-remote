@@ -307,7 +307,7 @@ class TokenAuthMiddleware(BaseHTTPMiddleware):
             or path == "/app/sw.js"
             or path == "/fleet"  # BL-140: static shell; data stays behind auth
             or path == "/pair"
-            # YomBot on this machine. The handler still requires loopback and
+            # YOMBot on this machine. The handler still requires loopback and
             # the shared secret. The phone token is not that secret.
             or path == "/internal/hq/round-finished"
         ):

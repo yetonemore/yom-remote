@@ -254,7 +254,7 @@ def test_proxy_seats_success(config, fake_yombot):
         assert len(data["seats"]) == 3
         assert data["seats"][0]["id"] == "coordinator"
 
-        # Check request sent to fake YomBot
+        # Check request sent to fake YOMBot
         assert len(fake_yombot.server.received_requests) == 1
         req = fake_yombot.server.received_requests[0]
         assert req["method"] == "GET"
@@ -368,7 +368,7 @@ def test_proxy_unreachable_home_returns_502(config):
 def test_room_response_matches_the_home(config, fake_yombot):
     """GET is {"messages":[...]} with phone ids. POST is not wrapped in ok.
 
-    An unknown since id is 404, the same as YomBot's list_messages.
+    An unknown since id is 404, the same as YOMBot's list_messages.
     """
     config.hq_enabled = True
     config.hermes_hq_base_url = fake_yombot.base_url

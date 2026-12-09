@@ -2,7 +2,7 @@
 
 ## Developer Preview threat model
 
-Yom Remote is a single-operator remote control plane for programs running as the bridge's OS user. An authenticated client can cause configured agents, actions and jobs to access that user's files, tools, credentials and network. Treat bridge access as workstation access. It is not safe for anonymous hosting or mutually untrusted users. A private network is not a sandbox, and an agent's instruction prompt is not an enforcement boundary.
+YOM Remote is a single-operator remote control plane for programs running as the bridge's OS user. An authenticated client can cause configured agents, actions and jobs to access that user's files, tools, credentials and network. Treat bridge access as workstation access. It is not safe for anonymous hosting or mutually untrusted users. A private network is not a sandbox, and an agent's instruction prompt is not an enforcement boundary.
 
 ## Before enabling live mode or remote access
 

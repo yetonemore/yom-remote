@@ -1,4 +1,4 @@
-// Yom Remote — Telemetry meters and usage limits display (Phase 2, AGENTS rule 11)
+// YOM Remote — Telemetry meters and usage limits display (Phase 2, AGENTS rule 11)
 
 const PREF_LIST_PRICE_KEY = 'bridge-list-price';
 

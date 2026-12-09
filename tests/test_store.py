@@ -398,7 +398,7 @@ async def test_recover_orphaned_turns_promotes_completed_success_reply(store):
         ts="2026-08-31T04:46:49Z",
         kind=EventKind.COMPLETED,
         summary="agy SUCCESS",
-        payload={"reply": "AG: Loaded Yom Remote and finished the gate."},
+        payload={"reply": "AG: Loaded YOM Remote and finished the gate."},
     ))
 
     note = (
@@ -411,7 +411,7 @@ async def test_recover_orphaned_turns_promotes_completed_success_reply(store):
     assert recovered == [conv.id]
     msgs = await store.list_messages(conv.id)
     assert [m.role for m in msgs] == ["user", "agent"]
-    assert "Loaded Yom Remote" in msgs[-1].content
+    assert "Loaded YOM Remote" in msgs[-1].content
     assert "orphan" not in msgs[-1].content.lower()
 
 

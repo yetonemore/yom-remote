@@ -43,7 +43,7 @@ def test_machine_endpoint(config):
         assert body["online"] is True
         assert body["mode"] == "mock"
         assert "version" in body
-        assert body["product"] == "Yom Remote"
+        assert body["product"] == "YOM Remote"
         assert "build" in body
         assert body["build"]
         assert body["busy"] == 0

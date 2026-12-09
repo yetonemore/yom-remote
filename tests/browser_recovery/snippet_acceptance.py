@@ -1,4 +1,4 @@
-"""YomR GUI-recovery — snippet panel acceptance proof via NORMAL clicks (QDR).
+"""YOMR GUI-recovery — snippet panel acceptance proof via NORMAL clicks (QDR).
 
 Repro harness for the CDX-reviewed follow-up (commit 69f99d0). Proves with
 ORDINARY Playwright clicks (full actionability + viewport checks — no force,

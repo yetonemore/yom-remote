@@ -1,4 +1,4 @@
-"""Hermetic Playwright tests for Yom Remote telemetry Phase 2 display.
+"""Hermetic Playwright tests for YOM Remote telemetry Phase 2 display.
 
 Spec: docs/DESIGN-telemetry-and-surface-parity-2026-10-24.md ("Phase 2 — show the meters").
 

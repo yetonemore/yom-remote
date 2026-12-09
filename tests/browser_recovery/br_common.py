@@ -1,4 +1,4 @@
-"""Shared config + helpers for the YomR GUI-recovery browser harnesses (QDR).
+"""Shared config + helpers for the YOMR GUI-recovery browser harnesses (QDR).
 
 These harnesses drive the REAL web UI headless (system Edge via Playwright)
 against an ISOLATED mock bridge (``provider_mode: mock``). They are manual

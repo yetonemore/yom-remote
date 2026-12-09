@@ -1,4 +1,4 @@
-"""Loopback hook: YomBot tells the bridge that one HQ room round finished.
+"""Loopback hook: YOMBot tells the bridge that one HQ room round finished.
 
 Only 127.0.0.1 (or ::1) is accepted, and only with the shared secret file.
 The bridge then queues one ``notify.event``. It does not ring the phone.

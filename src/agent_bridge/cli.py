@@ -103,7 +103,7 @@ def action_command_issues(action) -> list[str]:
 
 
 def _build_parser() -> argparse.ArgumentParser:
-    p = argparse.ArgumentParser(prog="agent-bridge", description="Yom Remote Agent-Bridge")
+    p = argparse.ArgumentParser(prog="agent-bridge", description="YOM Remote Agent-Bridge")
     p.add_argument("--config", help="Path to config.yaml", default=None)
     p.add_argument("--env", help="Path to .env", default=None)
     sub = p.add_subparsers(dest="command")
@@ -176,12 +176,12 @@ def _pair(config: BridgeConfig, args) -> int:
         return 0
     pin = store.create_pin()
     minutes = max(1, PIN_TTL_S // 60)
-    print(f"Yom Remote pairing code for {config.display_name}")
+    print(f"YOM Remote pairing code for {config.display_name}")
     print()
     print(f"  {pin}")
     print()
     print(f"Valid for {minutes} minutes. One-time use.")
-    print("Enter this code in the Yom Remote Android app for this machine.")
+    print("Enter this code in the YOM Remote Android app for this machine.")
     return 0
 
 

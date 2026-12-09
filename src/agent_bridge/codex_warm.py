@@ -118,7 +118,7 @@ class _StreamState:
 
 
 class CodexWarmSession:
-    """One Codex SDK thread per Yom Remote conversation.
+    """One Codex SDK thread per YOM Remote conversation.
 
     Lifecycle:
         session = CodexWarmSession(conv_id, profile)
@@ -667,7 +667,7 @@ class CodexClientPool:
             codex_bin = resolve_codex_bin()
             config = CodexConfig(
                 client_name="yom_remote",
-                client_title="Yom Remote",
+                client_title="YOM Remote",
                 codex_bin=codex_bin,
             )
             self.client = AsyncCodex(config=config)

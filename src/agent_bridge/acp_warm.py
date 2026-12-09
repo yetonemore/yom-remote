@@ -273,7 +273,7 @@ class AcpWarmSession:
                     "clientCapabilities": {},
                     "clientInfo": {
                         "name": "agent-bridge",
-                        "title": "Yom Remote Agent-Bridge",
+                        "title": "YOM Remote Agent-Bridge",
                         "version": __version__,
                     },
                 },

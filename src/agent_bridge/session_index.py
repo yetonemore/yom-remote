@@ -258,7 +258,7 @@ def _hermes_profile_name(profile: AgentProfile) -> str:
 
 
 def hermes_state_db_path(profile: AgentProfile, db_path: Path | None = None) -> Path:
-    """Read-only Hermes ``state.db`` for this YomR row (never write)."""
+    """Read-only Hermes ``state.db`` for this YOMR row (never write)."""
     if db_path is not None:
         return db_path
     import os

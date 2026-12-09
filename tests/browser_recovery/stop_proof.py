@@ -1,4 +1,4 @@
-"""YomR GUI-recovery — Stop controlled-state layout proof (QDR).
+"""YOMR GUI-recovery — Stop controlled-state layout proof (QDR).
 
 Repro harness for the CDX-reviewed follow-up (commit 69f99d0). Verifies Stop
 with a controlled ``can_stop=true`` state, preserving run-id/generation

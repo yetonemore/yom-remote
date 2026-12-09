@@ -650,7 +650,7 @@ def test_generate_step3_screenshots(app_server):
     # 1. Pinned chat with channel Telegram
     req = urllib.request.Request(
         f"{base}/api/v1/conversations",
-        data=json.dumps({"agent_id": "grok", "title": "Yom Remote Release Planning"}).encode(),
+        data=json.dumps({"agent_id": "grok", "title": "YOM Remote Release Planning"}).encode(),
         headers={"Content-Type": "application/json"},
     )
     with urllib.request.urlopen(req) as resp:

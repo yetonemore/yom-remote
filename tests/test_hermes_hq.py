@@ -1,4 +1,4 @@
-"""P4 read-only Hermes HQ kanban: loopback only, YomR auth, no iframe."""
+"""P4 read-only Hermes HQ kanban: loopback only, YOMR auth, no iframe."""
 
 from __future__ import annotations
 

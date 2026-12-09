@@ -1,6 +1,6 @@
 """Process-start product/build identity (Server RC).
 
-User-facing product name is **Yom Remote**. Repo/package identity stays
+User-facing product name is **YOM Remote**. Repo/package identity stays
 Agent-Bridge. The SHA is captured once at process start so a later-mutated
 worktree HEAD cannot be claimed as the still-running process.
 """
@@ -14,7 +14,7 @@ from pathlib import Path
 
 from agent_bridge import __version__
 
-PRODUCT_NAME = "Yom Remote"
+PRODUCT_NAME = "YOM Remote"
 _SHA_RE = re.compile(r"^[0-9a-fA-F]{7,64}$")
 _ENV_SHA = "AGENT_BRIDGE_BUILD_SHA"
 _ENV_DIR = "AGENT_BRIDGE_BUILD_DIR"

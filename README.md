@@ -1,21 +1,21 @@
-# Yom Remote
+# YOM Remote
 
 > **Developer Preview** — early self-hosted software for developers. APIs and configuration may evolve. Read [SECURITY.md](SECURITY.md) before exposing the bridge beyond localhost. This is not a multi-tenant service or an agent sandbox.
 
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-blue.svg)](LICENSE)
 
-Yom Remote started as a phone client for Grok Build and grew into a universal remote chat interface for local coding agents, CLIs and IDE surfaces. It connects over **Agent Client Protocol (ACP)**, **stream-json**, the **Codex app-server SDK**, or a shell-free CLI command — it is a remote chat interface, not an SSH terminal. Projects, sessions, and execution stay on your computer.
+YOM Remote started as a phone client for Grok Build and grew into a universal remote chat interface for local coding agents, CLIs and IDE surfaces. It connects over **Agent Client Protocol (ACP)**, **stream-json**, the **Codex app-server SDK**, or a shell-free CLI command — it is a remote chat interface, not an SSH terminal. Projects, sessions, and execution stay on your computer.
 
 <p align="center">
-  <img src="docs/images/yom-remote-mobile-chat.png" alt="Yom Remote phone chat with Grok Build" width="270">&nbsp;&nbsp;
-  <img src="docs/images/yom-remote-mobile-activity.png" alt="Yom Remote phone Activity timeline" width="270">
+  <img src="docs/images/yom-remote-mobile-chat.png" alt="YOM Remote phone chat with Grok Build" width="270">&nbsp;&nbsp;
+  <img src="docs/images/yom-remote-mobile-activity.png" alt="YOM Remote phone Activity timeline" width="270">
 </p>
 
 <p align="center">
-  <img src="docs/images/yom-remote-desktop.png" alt="Yom Remote desktop view with Grok Build" width="760">
+  <img src="docs/images/yom-remote-desktop.png" alt="YOM Remote desktop view with Grok Build" width="760">
 </p>
 
-*Live capture on 2026-12-08 — Yom Remote v0.11.0 with Grok Build CLI 1.0.106 on Windows against a local sample workspace.*
+*Live capture on 2026-12-08 — YOM Remote v0.11.0 with Grok Build CLI 1.0.106 on Windows against a local sample workspace.*
 
 [Product website](https://yetonemore.com/yom-remote/) · [Public repository](https://github.com/yetonemore/yom-remote)
 
@@ -23,7 +23,7 @@ Yom Remote started as a phone client for Grok Build and grew into a universal re
 
 The bridge talks to the coding agent already installed on your computer:
 
-- **ACP (stdio)** — Grok Build (where Yom Remote started), Goose, Hermes, and any other ACP tool.
+- **ACP (stdio)** — Grok Build (where YOM Remote started), Goose, Hermes, and any other ACP tool.
 - **Stream-JSON** — Claude Code, Qoder CLI, headless Antigravity (`agy`), and any stream-json CLI.
 - **Codex SDK / app-server** — Codex.
 - **Generic shell-free CLI** — a fixed argument list for another tool, such as Cline, Pi, OpenClaw, Cursor, or a VS Code CLI.
@@ -43,7 +43,7 @@ The chat UI includes the YOM Themes engine: 14 built-in color schemes, 10 UI lay
 - File browsing uses explicit read-only `workspace_roots`.
 - Stop kills the process tree, and an orphan reaper cleans leftover child processes.
 
-Yom Remote is a remote chat interface. It is not an SSH terminal, it is not an OS sandbox, and it does not bundle model accounts.
+YOM Remote is a remote chat interface. It is not an SSH terminal, it is not an OS sandbox, and it does not bundle model accounts.
 
 ## Local quickstart
 
@@ -60,7 +60,7 @@ python -c "import secrets; print(secrets.token_urlsafe(32))"
 
 Put the generated value in `.env` as `BRIDGE_AUTH_TOKEN`. Leave `BRIDGE_PROVIDER_MODE=mock` and `BRIDGE_HOST=127.0.0.1` for the first run.
 
-The command is named `agent-bridge` because that is the local process on your computer; Yom Remote is the product you open on the phone.
+The command is named `agent-bridge` because that is the local process on your computer; YOM Remote is the product you open on the phone.
 
 ```sh
 agent-bridge --config config.yaml --env .env serve

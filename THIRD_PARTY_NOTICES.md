@@ -1,6 +1,6 @@
 # Third-party notices
 
-Yom Remote (this repository) is Apache-2.0. See LICENSE and NOTICE.
+YOM Remote (this repository) is Apache-2.0. See LICENSE and NOTICE.
 
 Nothing in this audit is GPL, AGPL, LGPL, or CC-BY-NC. One item is flagged unknown: the kit files inside the pinned YOM Themes snapshot have no licence file of their own. Details are in the flag section. Nothing was removed.
 

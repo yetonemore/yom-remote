@@ -1,4 +1,4 @@
-# Browser recovery harnesses (YomR GUI-recovery slice 1 follow-up)
+# Browser recovery harnesses (YOMR GUI-recovery slice 1 follow-up)
 
 Reproducible browser evidence harnesses for the GUI-recovery follow-up
 (snippet panel on-screen + visible failure handling + controlled Stop proof).

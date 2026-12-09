@@ -1060,52 +1060,52 @@ def _hq_enabled(request: Request) -> bool:
 
 @router.get("/hq/api/seats")
 async def hq_seats_api(request: Request):
-    """Proxy GET /api/v1/hq/seats to YomBot home."""
+    """Proxy GET /api/v1/hq/seats to YOMBot home."""
     if not _hq_enabled(request):
         return JSONResponse({"error": "HQ disabled"}, status_code=404)
     client = _hq_client(request)
     if client is None:
-        return JSONResponse({"error": "YomBot home unreachable"}, status_code=502)
+        return JSONResponse({"error": "YOMBot home unreachable"}, status_code=502)
     try:
         status, data = await asyncio.to_thread(client.get_seats)
         return JSONResponse(data, status_code=status)
     except HermesHqError as exc:
-        return JSONResponse({"error": "YomBot home unreachable", "detail": str(exc)}, status_code=502)
+        return JSONResponse({"error": "YOMBot home unreachable", "detail": str(exc)}, status_code=502)
 
 
 @router.get("/hq/api/room")
 async def hq_get_room_api(request: Request, since: str | None = None):
-    """Proxy GET /api/v1/hq/room?since= to YomBot home."""
+    """Proxy GET /api/v1/hq/room?since= to YOMBot home."""
     if not _hq_enabled(request):
         return JSONResponse({"error": "HQ disabled"}, status_code=404)
     client = _hq_client(request)
     if client is None:
-        return JSONResponse({"error": "YomBot home unreachable"}, status_code=502)
+        return JSONResponse({"error": "YOMBot home unreachable"}, status_code=502)
     try:
         status, data = await asyncio.to_thread(client.get_room, since)
     except HermesHqError as exc:
-        return JSONResponse({"error": "YomBot home unreachable", "detail": str(exc)}, status_code=502)
+        return JSONResponse({"error": "YOMBot home unreachable", "detail": str(exc)}, status_code=502)
     if status == 200:
         room = _room_body(data)
         if room is None:
             return JSONResponse(
-                {"error": "YomBot home unreachable", "detail": "room response has no messages"},
+                {"error": "YOMBot home unreachable", "detail": "room response has no messages"},
                 status_code=502,
             )
         return JSONResponse(room, status_code=200)
     if not isinstance(data, dict):
-        data = {"error": "YomBot home unreachable"}
+        data = {"error": "YOMBot home unreachable"}
     return JSONResponse(data, status_code=status)
 
 
 @router.post("/hq/api/room")
 async def hq_post_room_api(request: Request):
-    """Proxy POST /api/v1/hq/room to YomBot home."""
+    """Proxy POST /api/v1/hq/room to YOMBot home."""
     if not _hq_enabled(request):
         return JSONResponse({"error": "HQ disabled"}, status_code=404)
     client = _hq_client(request)
     if client is None:
-        return JSONResponse({"error": "YomBot home unreachable"}, status_code=502)
+        return JSONResponse({"error": "YOMBot home unreachable"}, status_code=502)
     try:
         body = await request.json()
     except Exception:
@@ -1114,21 +1114,21 @@ async def hq_post_room_api(request: Request):
         status, data = await asyncio.to_thread(client.post_room, body)
         return JSONResponse(data, status_code=status)
     except HermesHqError as exc:
-        return JSONResponse({"error": "YomBot home unreachable", "detail": str(exc)}, status_code=502)
+        return JSONResponse({"error": "YOMBot home unreachable", "detail": str(exc)}, status_code=502)
 
 
 @router.get("/hq/api/room/events")
 async def hq_room_events_api(request: Request):
-    """Proxy GET /api/v1/hq/room/events (SSE) to YomBot home."""
+    """Proxy GET /api/v1/hq/room/events (SSE) to YOMBot home."""
     if not _hq_enabled(request):
         return JSONResponse({"error": "HQ disabled"}, status_code=404)
     client = _hq_client(request)
     if client is None:
-        return JSONResponse({"error": "YomBot home unreachable"}, status_code=502)
+        return JSONResponse({"error": "YOMBot home unreachable"}, status_code=502)
     try:
         gen = await asyncio.to_thread(client.open_room_events)
     except HermesHqError as exc:
-        return JSONResponse({"error": "YomBot home unreachable", "detail": str(exc)}, status_code=502)
+        return JSONResponse({"error": "YOMBot home unreachable", "detail": str(exc)}, status_code=502)
 
     return StreamingResponse(
         gen,

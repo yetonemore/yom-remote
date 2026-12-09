@@ -8,7 +8,7 @@ No. It is a Developer Preview for trusted self-hosting. Read [SECURITY](../SECUR
 
 On the computer running the Python bridge. The phone/PWA/Android wrapper is only a client. Provider inference may still use external services according to each CLI's configuration.
 
-### 3. Does Yom Remote include Grok Build or other provider accounts?
+### 3. Does YOM Remote include Grok Build or other provider accounts?
 
 No. Install and authenticate CLIs separately. Grok Build is a first-class ACP/headless integration, but provider access and model charges are independent of the bridge.
 

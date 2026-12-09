@@ -114,7 +114,7 @@ def test_signature_is_secret_safe_and_argument_sensitive():
 def test_truncated_hermes_write_titles_are_not_a_loop():
     """Live Laptop Hermes 2026-09-16: six write_file titles truncated at
     ``Projects\\…`` were hashed as one action and the turn
-    was cancelled while writing different YomBot docs.
+    was cancelled while writing different YOMBot docs.
     """
     detector = ActionLoopDetector()
     truncated = (

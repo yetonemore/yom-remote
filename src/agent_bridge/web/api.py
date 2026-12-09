@@ -219,7 +219,7 @@ def _public_build(request: Request) -> dict:
     identity = getattr(request.app.state, "build_identity", None)
     if identity is not None:
         return identity.as_public_dict()
-    return {"product": "Yom Remote", "version": __version__, "build": "unknown"}
+    return {"product": "YOM Remote", "version": __version__, "build": "unknown"}
 
 
 @router.get("/telemetry")
@@ -280,7 +280,7 @@ async def machine(request: Request):
     ]
     identity = getattr(request.app.state, "build_identity", None)
     public = identity.as_public_dict() if identity is not None else {
-        "product": "Yom Remote",
+        "product": "YOM Remote",
         "version": __version__,
         "build": "unknown",
     }
@@ -1046,7 +1046,7 @@ def _hq_unavailable() -> JSONResponse:
 
 @router.get("/hq/kanban")
 async def hq_kanban_api(request: Request):
-    """Read-only Hermes kanban board (loopback dashboard). Auth is YomR cookie."""
+    """Read-only Hermes kanban board (loopback dashboard). Auth is YOMR cookie."""
     client = getattr(request.app.state, "hermes_hq", None)
     if client is None:
         return _hq_unavailable()
