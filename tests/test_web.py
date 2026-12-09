@@ -141,7 +141,7 @@ def test_token_sets_cookie_and_redirects(config):
         # cookie now grants access
         r2 = client.get("/")
         assert r2.status_code == 200
-        assert "YOM Remote" in r2.text
+        assert "Yet One More Remote" in r2.text
         assert "Agent-Bridge" not in r2.text
 
 
@@ -1235,7 +1235,7 @@ def test_version_in_settings_is_current(config):
     with _client(config) as client:
         client.post("/auth", data={"token": TOKEN})
         home = client.get("/").text
-        assert "YOM Remote" in home
+        assert "Yet One More Remote" in home
         assert __version__ in home
         assert "settings-brand" in home
         # Speculative-next guard, version-relative so a bump never breaks it

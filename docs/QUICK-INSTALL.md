@@ -9,7 +9,7 @@ This is a Developer Preview. Begin on localhost with mock agents. Read [SECURITY
 - Each desired agent CLI installed and authenticated as the same OS user that runs the bridge. Model/provider subscriptions are separate.
 - Node.js for JavaScript checks in the development suite. Android builds additionally need JDK 17 and Android SDK platform 36.
 
-Obtain the source from `https://github.com/yetonemore/yom-remote` and open a terminal in its root. The command is named `agent-bridge` because that is the local process on your computer; YOM Remote is the product you open on the phone.
+Obtain the source from `https://github.com/yetonemore/yom-remote` and open a terminal in its root. The command is named `agent-bridge` because that is the local process on your computer; Yet One More Remote is the product you open on the phone.
 
 ## 2. Create a virtual environment
 

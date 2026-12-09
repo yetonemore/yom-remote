@@ -1,6 +1,6 @@
 # Android client
 
-Developer Preview Java WebView wrapper for an operator-owned YOM Remote bridge. Start with the web app or PWA. Android wrapper source is included; no APK is currently published through GitHub Releases. The agents run on the bridge computer, not on Android. Read [SECURITY](../SECURITY.md) before connecting.
+Developer Preview Java WebView wrapper for an operator-owned Yet One More Remote bridge. Start with the web app or PWA. Android wrapper source is included; no APK is currently published through GitHub Releases. The agents run on the bridge computer, not on Android. Read [SECURITY](../SECURITY.md) before connecting.
 
 ## Build
 

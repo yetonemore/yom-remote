@@ -2,7 +2,7 @@
 
 ## Developer Preview threat model
 
-YOM Remote is a single-operator remote control plane for programs running as the bridge's OS user. An authenticated client can cause configured agents, actions and jobs to access that user's files, tools, credentials and network. Treat bridge access as workstation access. It is not safe for anonymous hosting or mutually untrusted users. A private network is not a sandbox, and an agent's instruction prompt is not an enforcement boundary.
+Yet One More Remote is a single-operator remote control plane for programs running as the bridge's OS user. An authenticated client can cause configured agents, actions and jobs to access that user's files, tools, credentials and network. Treat bridge access as workstation access. It is not safe for anonymous hosting or mutually untrusted users. A private network is not a sandbox, and an agent's instruction prompt is not an enforcement boundary.
 
 ## Before enabling live mode or remote access
 
@@ -13,7 +13,7 @@ YOM Remote is a single-operator remote control plane for programs running as the
 - Keep CORS empty unless a specific frontend needs it. Allow exact origins, never a wildcard. CORS is browser policy, not authentication or a network firewall.
 - Use a dedicated unprivileged OS account and a disposable project/worktree or container. Do not run the daemon as administrator/root. Restrict provider credentials and OS permissions independently.
 - Review every enabled profile, `cwd`, `instructions_file`, `command`, `extra_args`, action and job. Configuration and executable directories must not be writable by untrusted clients.
-- Leave Gateway, full-web uplink, Telegram, notifications and dashboard integration disabled unless needed. Each expands the trust/data boundary.
+- Leave Relay uplink, full-web uplink, Telegram, notifications and dashboard integration disabled unless needed. Each expands the trust/data boundary.
 - Back up the data directory securely. Protect `.env`, CLI login stores, cookies, pairing records, transcripts, native output, attachments, logs and the SQLite database. Redaction is best-effort, not a guarantee.
 
 ## Agent permissions: explicit opt-in
@@ -45,7 +45,7 @@ For a compromise: disconnect remote ingress/uplink, stop the daemon from its sup
 
 `workspace_roots` is an explicit read-only browser allowlist; it does not restrict the agent's filesystem access. Actions and jobs use fixed operator-configured argument arrays, not arbitrary client shell strings, but those programs still run with host privileges. Keep all three empty until reviewed. Restart automation must be host-owned, with scripts/interpreters protected from bridge-user modification; never give the bridge general sudo rights.
 
-The optional Gateway receives authenticated machine RPCs. `BRIDGE_UPLINK_WEB=full` additionally lets the Gateway forward requests into the bridge web application; enable only for a Gateway you fully trust. Protect the machine key and TLS connection. Notifications send metadata rather than reply bodies. Telegram sends conversation material through a third party and needs a strict chat-ID allowlist.
+The optional Relay hub receives authenticated machine RPCs. `BRIDGE_UPLINK_WEB=full` additionally lets Relay forward requests into the bridge web application; enable only for a Relay instance you fully trust. Protect the machine key and TLS connection. Notifications send metadata rather than reply bodies. Telegram sends conversation material through a third party and needs a strict chat-ID allowlist.
 
 Room mode uses scratch directories, constrained recipes and prompts, but is not proven OS isolation. The optional dashboard adapter and internal completion callback are privileged integrations, not a general multi-user authorization system. Release checks query GitHub metadata; independently verify any code/artifacts before installing. A successful privacy scan or unit suite is not a penetration test or production-security certification.
 

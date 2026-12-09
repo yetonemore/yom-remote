@@ -219,7 +219,7 @@ def _public_build(request: Request) -> dict:
     identity = getattr(request.app.state, "build_identity", None)
     if identity is not None:
         return identity.as_public_dict()
-    return {"product": "YOM Remote", "version": __version__, "build": "unknown"}
+    return {"product": "Yet One More Remote", "version": __version__, "build": "unknown"}
 
 
 @router.get("/telemetry")
@@ -280,7 +280,7 @@ async def machine(request: Request):
     ]
     identity = getattr(request.app.state, "build_identity", None)
     public = identity.as_public_dict() if identity is not None else {
-        "product": "YOM Remote",
+        "product": "Yet One More Remote",
         "version": __version__,
         "build": "unknown",
     }

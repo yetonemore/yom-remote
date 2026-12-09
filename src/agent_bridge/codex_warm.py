@@ -667,7 +667,7 @@ class CodexClientPool:
             codex_bin = resolve_codex_bin()
             config = CodexConfig(
                 client_name="yom_remote",
-                client_title="YOM Remote",
+                client_title="Yet One More Remote",
                 codex_bin=codex_bin,
             )
             self.client = AsyncCodex(config=config)

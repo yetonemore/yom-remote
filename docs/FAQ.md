@@ -8,7 +8,7 @@ No. It is a Developer Preview for trusted self-hosting. Read [SECURITY](../SECUR
 
 On the computer running the Python bridge. The phone/PWA/Android wrapper is only a client. Provider inference may still use external services according to each CLI's configuration.
 
-### 3. Does YOM Remote include Grok Build or other provider accounts?
+### 3. Does Yet One More Remote include Grok Build or other provider accounts?
 
 No. Install and authenticate CLIs separately. Grok Build is a first-class ACP/headless integration, but provider access and model charges are independent of the bridge.
 
@@ -52,9 +52,9 @@ No. `workspace_roots` limits only the bridge's read-only file browser. Agents/ac
 
 Rotate the bridge token, revoke all paired device tokens with `agent-bridge pair --revoke`, and replace the protected cookie-signing secret while stopped if existing browser sessions must be invalidated. Follow the complete incident steps in SECURITY; rotating a token alone is not sufficient for all session types.
 
-### 14. Do I need YOM Gateway?
+### 14. Do I need Yet One More Relay?
 
-No. Standalone browser/PWA/Android access works without it. A Gateway adds multi-machine routing and optionally web pass-through, with its own authentication, machine credentials and trust requirements.
+No. Standalone browser/PWA/Android access works without it. Relay adds multi-machine routing and optionally web pass-through, with its own authentication, machine credentials and trust requirements.
 
 ### 15. Is there an Android app to install?
 
@@ -74,4 +74,4 @@ The PWA can retain its application shell, but messaging needs the bridge and any
 
 ### 19. Are all third-party redistribution questions settled?
 
-No. First-party code is Apache-2.0. One bundled theme snapshot has an open licensing notice in THIRD_PARTY_NOTICES.md and will be cleared or replaced before a stable release. Brand marks are separate trademarks of Nikita Yu.
+No. First-party code is Apache-2.0. One bundled theme snapshot has an open licensing notice in THIRD_PARTY_NOTICES.md and will be cleared or replaced before a stable release.

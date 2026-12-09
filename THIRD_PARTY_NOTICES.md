@@ -1,8 +1,8 @@
 # Third-party notices
 
-YOM Remote (this repository) is Apache-2.0. See LICENSE and NOTICE.
+Yet One More Remote (this repository) is Apache-2.0. See LICENSE and NOTICE.
 
-Nothing in this audit is GPL, AGPL, LGPL, or CC-BY-NC. One item is flagged unknown: the kit files inside the pinned YOM Themes snapshot have no licence file of their own. Details are in the flag section. Nothing was removed.
+Nothing in this audit is GPL, AGPL, LGPL, or CC-BY-NC. One item is flagged unknown: the kit files inside the pinned Themes snapshot (`yom-themes/`) have no licence file of their own. Details are in the flag section. Nothing was removed.
 
 Versions in the Python tables are what `pip download` resolved on 2026-10-21 for the ranges in pyproject.toml, except openai-codex, which is the pinned version. Licence names are the wheel METADATA fields (`License-Expression`, else `License`, else the classifier), checked against the licence file inside the wheel when the classifier only said "BSD License".
 
@@ -13,7 +13,7 @@ Versions in the Python tables are what `pip download` resolved on 2026-10-21 for
 | htmx 1.9.12 | `src/agent_bridge/web/static/htmx.min.js` | 0BSD (upstream tag v1.9.12) | The minified file has no licence header. The upstream text is below. 0BSD does not require attribution. |
 | TweetNaCl Java port | `android/app/src/main/java/com/iwebpp/crypto/TweetNacl.java` | MIT | Keep `android/app/src/main/java/com/iwebpp/crypto/LICENSE`. Copyright (c) 2014-present tom zhou <appnet.link@gmail.com>. |
 | Gradle Wrapper | `android/gradle/wrapper/gradle-wrapper.jar` (Gradle 9.6.0) | Apache-2.0 | The jar contains META-INF/LICENSE (Apache-2.0). No separate NOTICE file is in the jar. |
-| Pinned YOM Themes bundle | `src/agent_bridge/web/static/app/yom-themes/` | Mixed. See below. | Do not edit these files here. `tests/test_yom_themes_pin.py` checks their hashes. |
+| Pinned Themes bundle | `src/agent_bridge/web/static/app/yom-themes/` | Mixed. See below. | Do not edit these files here. `tests/test_yom_themes_pin.py` checks their hashes. |
 
 ### htmx 1.9.12 (Zero-Clause BSD)
 
@@ -35,7 +35,7 @@ AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT
 OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 ```
 
-### Pinned YOM Themes bundle
+### Pinned Themes bundle (`yom-themes`)
 
 `src/agent_bridge/web/static/app/yom-themes/yom-themes.json` pins bundle `d8bc816f6bad0f8821f274d93d8884bd9520605a280fef01fa0f60d9fe31d306`.
 

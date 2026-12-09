@@ -18,8 +18,8 @@ def test_distinct_shas_same_version_do_not_collapse():
     assert a.version == b.version == "0.10.0"
     assert a.product == b.product == PRODUCT_NAME
     assert a.display_line("Server") != b.display_line("Server")
-    assert "YOM Remote 0.10.0 · aaa11111 · Server" == a.display_line("Server")
-    assert "YOM Remote 0.10.0 · bbb22222 · Server" == b.display_line("Server")
+    assert "Yet One More Remote 0.10.0 · aaa11111 · Server" == a.display_line("Server")
+    assert "Yet One More Remote 0.10.0 · bbb22222 · Server" == b.display_line("Server")
 
 
 def test_unknown_sha_is_explicit(monkeypatch):
@@ -54,14 +54,14 @@ def test_env_sha_wins_and_freezes_on_app(monkeypatch, config):
         health = client.get("/health").json()
         home = client.get("/").text
         unlock = TestClient(create_app(config)).get("/").text
-    assert body["product"] == "YOM Remote"
+    assert body["product"] == "Yet One More Remote"
     assert body["version"]
     assert body["build"] == "11111111"
     assert health["version"] == body["version"]
     assert health["commit"] == "11111111aaaaaaaa"
     assert "build" not in health
-    assert "YOM Remote" in home
+    assert "Yet One More Remote" in home
     assert "11111111" in home
     assert "Agent-Bridge" not in home
-    assert "YOM Remote" in unlock
+    assert "Yet One More Remote" in unlock
     assert "Agent-Bridge" not in unlock

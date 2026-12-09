@@ -1,7 +1,7 @@
 {
   "id": "/",
-  "name": "YOM Remote",
-  "short_name": "YOM Remote",
+  "name": "Yet One More Remote",
+  "short_name": "Remote",
   "description": "Phone chat plane for local CLI agents",
   "start_url": "/",
   "scope": "/",

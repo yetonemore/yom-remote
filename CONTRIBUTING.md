@@ -40,4 +40,4 @@ Browser tests start isolated loopback mock daemons and use Chromium. Native adap
 
 ## Licensing
 
-Preserve LICENSE, NOTICE, THIRD_PARTY_NOTICES.md and TRADEMARKS.md. Contributions should be compatible with Apache-2.0 and must identify any third-party material and its required notices. Do not resolve an unknown upstream license by assuming it is covered by the main repository license.
+Preserve LICENSE, NOTICE, and THIRD_PARTY_NOTICES.md. Contributions should be compatible with Apache-2.0 and must identify any third-party material and its required notices. Do not resolve an unknown upstream license by assuming it is covered by the main repository license.

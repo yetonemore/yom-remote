@@ -1,10 +1,7 @@
-YOM Remote (repository agent-bridge)
+Yet One More Remote (repository yom-remote / package agent-bridge)
 
-Copyright 2026 Nikita Yu
+Copyright 2026 Yet One More
 
 This project is licensed under the Apache License, Version 2.0.
 The full licence is LICENSE. Other components are listed in
 THIRD_PARTY_NOTICES.md.
-
-The YOM names and logos are brand marks and are not licensed under
-Apache-2.0. See TRADEMARKS.md.

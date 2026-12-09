@@ -15,7 +15,7 @@ Browser / PWA / Android WebView
              |
       local agent CLI / SDK ---- provider service
 
-Optional: bridge -- outbound authenticated WebSocket --> YOM Gateway
+Optional: bridge -- outbound authenticated WebSocket --> Yet One More Relay
 Optional: Telegram bot transport / local dashboard adapter
 ```
 
@@ -43,9 +43,9 @@ The classic interface uses server-rendered Jinja templates and HTMX. `/app/` is 
 
 The Java Android wrapper displays the same web UI. It manages endpoint metadata, separate WebView profiles/cookies, navigation policy, external browser sign-in and optional completion notifications. It does not run Python or host agent CLIs. The release network policy trusts system CAs and requires HTTPS; development cleartext settings are separate. Placeholder endpoints must be replaced with the operator's own addresses. Certain Gateway authentication/notification paths are build-time integrations, not a universal hosted login system.
 
-## Optional Gateway and integrations
+## Optional Relay and integrations
 
-A standalone bridge has no Gateway requirement. When configured, the bridge opens an outbound authenticated WebSocket and advertises its machine capabilities. The Gateway can route machine RPCs; full web pass-through requires the separate `BRIDGE_UPLINK_WEB=full` opt-in. Notification events contain completion metadata rather than reply bodies. This makes the Gateway another trusted control-plane component, not merely a static website.
+A standalone bridge has no Relay requirement. When configured (`BRIDGE_GATEWAY_URL`), the bridge opens an outbound authenticated WebSocket and advertises its machine capabilities. Relay can route machine RPCs; full web pass-through requires the separate `BRIDGE_UPLINK_WEB=full` opt-in. Notification events contain completion metadata rather than reply bodies. This makes Relay another trusted control-plane component, not merely a static website.
 
 Telegram is a separate external message transport with a configured chat allowlist. The optional local dashboard and room-completion callback have distinct credentials and boundaries. Room mode uses constrained per-kind recipes, fresh turns and scratch settings; treat it as experimental and not a general-purpose isolation boundary.
 
